@@ -1,0 +1,2078 @@
+﻿/* ==========================================================================
+   Airline Engineers â€” Design System
+   No framework. No class collisions.
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  --ink-900: #070d18;
+  --ink-800: #0b1524;
+  --ink-700: #12203a;
+
+  --blue-700: #0b4ea2;
+  --blue-600: #0f62fe;
+  --blue-500: #3d82ff;
+  --blue-200: #bfd8ff;
+  --blue-050: #eef4ff;
+
+  --amber-600: #d97706;
+  --amber-500: #f59e0b;
+  --green-600: #16a34a;
+
+  --white: #ffffff;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-900: #0f172a;
+
+  --bg: var(--white);
+  --bg-alt: var(--slate-50);
+  --bg-deep: var(--brand-ink);
+  --text: var(--slate-900);
+  --text-soft: var(--slate-600);
+  --text-faint: var(--slate-500);
+  --line: var(--slate-200);
+
+  /* Per-company theming. Each OEM page overrides the whole block below via
+     style="--brand: â€¦" on <body>. Roles, not raw colours, are overridden so one
+     system works for pale signature colours (yellow) as well as dark ones.
+
+       --brand           primary fill: buttons, links, key borders
+       --brand-deep      primary text/icon colour that sits on white
+       --brand-tint      very light wash for chips and cards
+       --brand-200       mid tint for gradients and highlights
+       --brand-ink       near-black, brand-tinted surface (hero/banner/footer)
+       --brand-accent    the OEM signature colour, used as a fill
+       --brand-glow      the signature lightened for small text/icons on dark
+       --brand-on-accent text colour that sits on --brand-accent          */
+  --brand: #0f62fe;
+  --brand-deep: #0b4ea2;
+  --brand-tint: #eef4ff;
+  --brand-200: #bfd8ff;
+  --brand-ink: #070d18;
+  --brand-accent: #f59e0b;
+  --brand-on-accent: #101319;
+  --brand-glow: #f6b8b8;
+  --brand-on-brand: #ffffff;
+
+  --font-display: "Outfit", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  --fs-xs: 0.78rem;
+  --fs-sm: 0.9rem;
+  --fs-base: 1rem;
+  --fs-md: clamp(1.05rem, 0.4vw + 0.95rem, 1.18rem);
+  --fs-lg: clamp(1.25rem, 0.7vw + 1.05rem, 1.55rem);
+  --fs-xl: clamp(1.6rem, 1.3vw + 1.2rem, 2.25rem);
+  --fs-2xl: clamp(2rem, 2.2vw + 1.3rem, 3.1rem);
+  --fs-3xl: clamp(2.4rem, 4vw + 1.2rem, 4.6rem);
+
+  --gutter: clamp(1.15rem, 4vw, 2.5rem);
+  --section-y: clamp(4rem, 8vw, 7.5rem);
+  --shell: 1240px;
+  /* Kept as a token so full-height sections can subtract the sticky header
+     instead of guessing at its height. */
+  --header-h: 4.75rem;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+
+  --sh-2: 0 4px 10px -2px rgba(15, 23, 42, 0.08), 0 12px 26px -8px rgba(15, 23, 42, 0.1);
+  --sh-3: 0 12px 28px -10px rgba(15, 23, 42, 0.16), 0 30px 60px -24px rgba(15, 23, 42, 0.18);
+  --sh-brand: 0 10px 26px -10px rgba(15, 98, 254, 0.45);
+
+  --ease: cubic-bezier(0.22, 0.68, 0.24, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 140ms var(--ease);
+  --t-mid: 260ms var(--ease);
+  --t-slow: 560ms var(--ease-out);
+}
+
+/* ---------- 2. Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  /* The header uses backdrop-filter, which makes it the containing block for
+     the position:fixed off-canvas nav. That drawer translated off-screen would
+     otherwise widen the document. `clip` removes the overflow without creating
+     a scroll container, so the sticky header keeps working. */
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+/* Fallback for engines without overflow: clip */
+@supports not (overflow-x: clip) {
+  html, body { overflow-x: hidden; }
+}
+
+body.is-locked { overflow: hidden; }
+
+img, svg, video, canvas { display: block; max-width: 100%; }
+/* Grid/flex children default to an automatic minimum size of their content,
+   which makes max-height lose to min-height and lets images escape their box. */
+img, svg, video, canvas { min-width: 0; min-height: 0; }
+img { height: auto; }
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
+::selection { background: var(--brand); color: var(--brand-on-brand); }
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 999;
+  padding: 0.7rem 1.2rem;
+  background: var(--ink-900);
+  color: #fff;
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  transition: top var(--t-fast);
+}
+
+.skip-link:focus { top: 1rem; }
+
+/* ---------- 3. Typography ---------- */
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+  color: var(--ink-900);
+  text-wrap: balance;
+}
+
+h1 { font-size: var(--fs-2xl); letter-spacing: -0.03em; }
+h2 { font-size: var(--fs-xl); }
+h3 { font-size: var(--fs-lg); letter-spacing: -0.015em; }
+h4 { font-size: var(--fs-md); }
+
+p { text-wrap: pretty; }
+
+.lead { font-size: var(--fs-md); color: var(--text-soft); line-height: 1.72; }
+.muted { color: var(--text-soft); }
+.faint { color: var(--text-faint); }
+
+.mono { font-family: var(--font-mono); font-size: 0.86em; letter-spacing: 0.02em; }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 1.75rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.eyebrow.on-dark { color: var(--brand-glow); }
+.eyebrow.is-centred { justify-content: center; }
+
+.head { max-width: 46rem; margin-bottom: clamp(2.25rem, 4vw, 3.5rem); }
+.head.is-centred { margin-inline: auto; text-align: center; }
+.head h2 { margin: 0.9rem 0 1rem; }
+.head p { font-size: var(--fs-md); color: var(--text-soft); }
+.head.on-dark h2 { color: #fff; }
+.head.on-dark p { color: rgba(255, 255, 255, 0.7); }
+
+.grad {
+  background: linear-gradient(104deg, #ffffff 12%, var(--brand-200) 58%, var(--brand-accent) 104%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- 4. Layout ---------- */
+.shell { width: 100%; max-width: var(--shell); margin-inline: auto; padding-inline: var(--gutter); }
+.shell-narrow { max-width: 860px; }
+
+/* Very wide desktops. The 1240px measure is right up to about 1600px; past that
+   it strands 300px+ of empty space either side of every section, so the content
+   column is allowed to grow. Laptops and tablets are deliberately untouched. */
+@media (min-width: 100rem) {
+  :root { --shell: 1440px; }
+}
+
+.section { padding-block: var(--section-y); position: relative; }
+.section--tight { padding-block: clamp(3rem, 5vw, 4.5rem); }
+.section--alt { background: var(--bg-alt); }
+.section--deep { background: var(--bg-deep); color: rgba(255, 255, 255, 0.78); }
+.section--deep h2, .section--deep h3, .section--deep h4 { color: #fff; }
+
+.grid { display: grid; gap: clamp(1rem, 2vw, 1.5rem); }
+.grid > * { min-width: 0; }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+
+.split { display: grid; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+.split > * { min-width: 0; }
+
+@media (min-width: 62rem) {
+  .split { grid-template-columns: 1fr 1fr; }
+  .split--wide-left { grid-template-columns: 1.15fr 0.85fr; }
+  .split--wide-right { grid-template-columns: 0.85fr 1.15fr; }
+  .split--top { align-items: start; }
+}
+
+.rule { width: 4.5rem; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--brand), var(--brand-accent)); }
+.rule.is-centred { margin-inline: auto; }
+
+/* ---------- 5. Buttons ---------- */
+.btn {
+  --btn-bg: var(--brand);
+  --btn-fg: #fff;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: var(--r-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  white-space: nowrap;
+  isolation: isolate;
+  overflow: hidden;
+  transition: transform var(--t-mid), box-shadow var(--t-mid),
+    background-color var(--t-mid), color var(--t-mid), border-color var(--t-mid);
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.28), transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 620ms var(--ease-out);
+}
+
+.btn:hover::after { transform: translateX(120%); }
+.btn:hover { transform: translateY(-2px); box-shadow: var(--sh-brand); }
+.btn:active { transform: translateY(0) scale(0.985); }
+
+.btn--dark { --btn-bg: var(--ink-900); }
+.btn--amber { --btn-bg: var(--brand-accent); --btn-fg: var(--brand-on-accent); }
+.btn--white { --btn-bg: #fff; --btn-fg: var(--ink-900); box-shadow: var(--sh-2); }
+
+.btn--on-dark {
+  --btn-bg: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+}
+
+.btn--on-dark:hover { --btn-bg: rgba(255, 255, 255, 0.18); }
+
+.btn--outline {
+  --btn-bg: transparent;
+  --btn-fg: var(--brand);
+  border: 1.5px solid color-mix(in srgb, var(--brand) 45%, transparent);
+}
+
+.btn--outline:hover { --btn-bg: var(--brand); --btn-fg: #fff; }
+
+.btn--outline-on-dark {
+  --btn-bg: transparent;
+  --btn-fg: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+
+.btn--outline-on-dark:hover { --btn-bg: #fff; --btn-fg: var(--ink-900); }
+
+.btn--sm { padding: 0.55rem 1.05rem; font-size: var(--fs-xs); }
+.btn--lg { padding: 1rem 1.85rem; font-size: var(--fs-base); }
+.btn--block { width: 100%; }
+
+/* Baseline size for inline icons. Without this an SVG that only carries a
+   viewBox falls back to the 300x150 replaced-element default. */
+.ico { width: 1.1rem; height: 1.1rem; flex: none; }
+
+.btn .ico { width: 1.05em; height: 1.05em; flex: none; }
+.btn .ico-arrow { transition: transform var(--t-mid); }
+.btn:hover .ico-arrow { transform: translateX(3px); }
+
+/* ---------- Text link with arrow ---------- */
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--brand) 20%, transparent);
+  border-radius: var(--r-pill);
+  background: var(--brand-tint);
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: var(--fs-sm);
+  line-height: 1.2;
+  color: var(--brand-deep);
+  transition:
+    gap var(--t-mid),
+    background var(--t-mid),
+    border-color var(--t-mid),
+    color var(--t-mid),
+    transform var(--t-fast);
+}
+
+.link-arrow .ico-arrow { transition: transform var(--t-mid); }
+
+.link-arrow:hover {
+  gap: 0.8rem;
+  background: color-mix(in srgb, var(--brand) 10%, #fff);
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+  color: var(--brand);
+}
+
+.link-arrow:hover .ico-arrow { transform: translateX(4px); }
+
+.link-arrow:active { transform: translateY(1px); }
+
+.link-arrow:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+/* ---------- 6. Header + nav ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--t-mid), box-shadow var(--t-mid), background-color var(--t-mid);
+}
+
+.site-header.is-stuck {
+  border-bottom-color: var(--line);
+  box-shadow: 0 6px 24px -14px rgba(15, 23, 42, 0.35);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: var(--header-h);
+}
+
+.brand { display: inline-flex; align-items: center; gap: 0.7rem; flex: none; }
+
+.brand-mark { width: 2.6rem; height: 2.6rem; object-fit: contain; border-radius: var(--r-sm); }
+
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+
+.brand-text strong {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-900);
+}
+
+.brand-text small {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.nav { display: flex; align-items: center; gap: 0.35rem; }
+
+.nav-link {
+  position: relative;
+  padding: 0.5rem 0.85rem;
+  border-radius: var(--r-sm);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--slate-700);
+  transition: color var(--t-fast);
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.3rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--t-mid);
+}
+
+.nav-link:hover { color: var(--ink-900); }
+.nav-link:hover::after { transform: scaleX(1); }
+.nav-link[aria-current="page"] { color: var(--brand); }
+.nav-link[aria-current="page"]::after { transform: scaleX(1); }
+
+.nav-cta { margin-left: 0.6rem; }
+
+.nav-toggle {
+  display: none;
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.nav-toggle span {
+  position: absolute;
+  left: 50%;
+  width: 1.15rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink-900);
+  transform: translateX(-50%);
+  transition: transform var(--t-mid), opacity var(--t-fast), top var(--t-mid);
+}
+
+.nav-toggle span:nth-child(1) { top: 1.02rem; }
+.nav-toggle span:nth-child(2) { top: 1.35rem; }
+.nav-toggle span:nth-child(3) { top: 1.68rem; }
+
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { top: 1.35rem; transform: translateX(-50%) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { top: 1.35rem; transform: translateX(-50%) rotate(-45deg); }
+
+.nav-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(7, 13, 24, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--t-mid), visibility var(--t-mid);
+}
+
+body.is-locked .nav-scrim { opacity: 1; visibility: visible; }
+
+@media (max-width: 61.99rem) {
+  .nav {
+    position: fixed;
+    z-index: 95;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(20rem, 86vw);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 6rem var(--gutter) 2rem;
+    background: #fff;
+    box-shadow: var(--sh-3);
+    transform: translateX(100%);
+    transition: transform 340ms var(--ease-out);
+    overflow-y: auto;
+  }
+
+  body.is-locked .nav { transform: translateX(0); }
+
+  .nav-link {
+    padding: 0.9rem 0.75rem;
+    font-size: 1.05rem;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  .nav-link::after { display: none; }
+
+  .nav-cta {
+    margin: 1.25rem 0 0;
+    justify-content: center;
+    padding: 0.8rem 1.2rem;
+    border-radius: var(--r-pill);
+    border-bottom: 0;
+  }
+
+  .nav-toggle { display: block; }
+}
+
+/* ---------- 7. Hero + banner ---------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 12% 0%, #16294a 0%, transparent 55%),
+    radial-gradient(90% 80% at 92% 12%, #0d3a6b 0%, transparent 52%),
+    linear-gradient(168deg, var(--brand-ink) 0%, color-mix(in srgb, var(--brand-ink) 82%, #000) 46%, color-mix(in srgb, var(--brand-ink) 92%, #000) 100%);
+  color: rgba(255, 255, 255, 0.76);
+  padding-block: clamp(4.5rem, 10vw, 8.5rem) clamp(4rem, 8vw, 7rem);
+}
+
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 68px 68px;
+  mask-image: radial-gradient(120% 80% at 50% 0%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(120% 80% at 50% 0%, #000 0%, transparent 78%);
+  pointer-events: none;
+}
+
+.hero__inner { position: relative; max-width: 60rem; }
+.hero h1 { font-size: var(--fs-3xl); font-weight: 750; margin: 1.4rem 0 1.5rem; }
+.hero__sub { font-size: var(--fs-md); max-width: 40rem; color: rgba(255, 255, 255, 0.74); }
+
+.hero__actions { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 2.25rem; }
+
+.hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2.75rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hero__badge .dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--green-600);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+}
+
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(110% 100% at 15% 0%, color-mix(in srgb, var(--brand) 55%, var(--brand-ink)) 0%, transparent 58%),
+    linear-gradient(160deg, var(--brand-ink) 0%, color-mix(in srgb, var(--brand-ink) 80%, #000) 100%);
+  color: rgba(255, 255, 255, 0.76);
+  padding-block: clamp(3.5rem, 8vw, 6rem);
+  text-align: center;
+
+  /* Each brand page opens as a full-height banner. `min-height` (never a fixed
+     height) so a short landscape viewport or a long translation grows the
+     section instead of clipping it. The header is sticky, not fixed, so it
+     already occupies layout space and is subtracted here to leave exactly one
+     screen of banner. svh keeps mobile browser chrome from adding a scroll. */
+  display: grid;
+  align-content: center;
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  padding-block: clamp(2.5rem, 7vh, 5rem);
+}
+
+.banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: radial-gradient(100% 100% at 50% 0%, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(100% 100% at 50% 0%, #000 0%, transparent 72%);
+}
+
+.banner h1 { font-size: var(--fs-2xl); margin: 1.15rem 0 1rem; }
+.banner p { max-width: 42rem; margin-inline: auto; font-size: var(--fs-md); }
+.banner__logo { width: 8.5rem; height: 4.5rem; margin-inline: auto; object-fit: contain; }
+.banner__meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 2rem; }
+
+/* ---------- 8. Stats ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.stat { padding: clamp(1.4rem, 3vw, 2.1rem) 1.25rem; background: #fff; text-align: center; }
+
+.stat__num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__label {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* ---------- 9. Brand cards ---------- */
+.brand-grid {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.4rem);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+}
+
+.brand-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  /* Tighter inline padding: at 4 columns the cards are ~270px wide, so the old
+     1.5rem plus a 10rem logo left ~56px of white between the border and the
+     content on each side, which read as a gap rather than as margin. */
+  padding: 1.9rem 1.1rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: #fff;
+  text-align: center;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  transition: transform var(--t-mid), box-shadow var(--t-mid), border-color var(--t-mid);
+}
+
+.brand-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand), var(--brand-accent));
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--t-slow);
+}
+
+.brand-card:hover { transform: translateY(-6px); border-color: transparent; box-shadow: var(--sh-3); }
+.brand-card:hover::before { transform: scaleX(1); }
+
+.brand-card__logo {
+  display: block;
+  width: 100%;
+  /* Scales with the card instead of a flat cap, so a logo does not end up
+     marooned in white space on wide desktops. The rem cap stops it growing
+     past the height the 4.25rem box can show. */
+  max-width: min(13rem, 82%);
+  height: 4.25rem;
+  margin: 0 auto 1.1rem;
+  object-fit: contain;
+  object-position: center;
+  transition: transform var(--t-slow);
+}
+
+.brand-card:hover .brand-card__logo { transform: scale(1.06); }
+
+.brand-card__mono {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  margin: 0 auto 1.1rem;
+  border-radius: var(--r-md);
+  background: linear-gradient(140deg, var(--brand), var(--brand-deep));
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 750;
+  color: #fff;
+  box-shadow: var(--sh-brand);
+}
+
+.brand-card h3 { font-size: 1.08rem; margin-bottom: 0.3rem; }
+.brand-card p { font-size: var(--fs-sm); color: var(--text-soft); flex: 1; }
+
+.brand-card__tag {
+  display: inline-block;
+  margin-bottom: 0.7rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.brand-card .link-arrow { align-self: center; margin-top: auto; position: static; }
+
+/* Whole-card click target.
+   The visible "Explore brand" link is stretched across the card with a
+   transparent overlay, so the real <a> stays the single focusable control and
+   keyboard activation, the focus ring and native link behaviour are unchanged.
+   `position: static` above lets that overlay resolve against .brand-card
+   rather than against the pill. No JS click handler, no nested controls. */
+.brand-card .link-arrow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+
+.brand-card:has(.link-arrow:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+/* The overlay activates the pill from anywhere on the card, so the press
+   feedback moves to the card instead of the pill. */
+.brand-card .link-arrow:active { transform: none; }
+
+.brand-card:active { transform: translateY(-2px); }
+
+/* ---------- 10. Feature cards + steps ---------- */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: clamp(1.5rem, 3vw, 2.1rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: #fff;
+  transition: transform var(--t-mid), box-shadow var(--t-mid), border-color var(--t-mid);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--brand) 32%, var(--line));
+  box-shadow: var(--sh-2);
+}
+
+.card__icon {
+  display: grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: var(--r-md);
+  background: var(--brand-tint);
+  color: var(--brand);
+  margin-bottom: 0.35rem;
+  transition: background-color var(--t-mid), color var(--t-mid), transform var(--t-mid);
+}
+
+.card:hover .card__icon { background: var(--brand); color: #fff; transform: rotate(-6deg) scale(1.05); }
+.card__icon svg { width: 1.45rem; height: 1.45rem; }
+
+.card h3 { font-size: 1.1rem; }
+.card p { font-size: var(--fs-sm); color: var(--text-soft); }
+.card__list { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.25rem; }
+
+.card__list li {
+  position: relative;
+  padding-left: 1.5rem;
+  font-size: var(--fs-sm);
+  color: var(--text-soft);
+}
+
+.card__list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0.55;
+}
+
+.steps {
+  counter-reset: step;
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.4rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.step {
+  counter-increment: step;
+  padding: 1.75rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: #fff;
+  transition: border-color var(--t-mid), box-shadow var(--t-mid);
+}
+
+.step:hover { border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); box-shadow: var(--sh-2); }
+
+.step::before {
+  content: "0" counter(step);
+  display: block;
+  margin-bottom: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--brand);
+}
+
+.step h3 { font-size: 1.05rem; margin-bottom: 0.45rem; }
+.step p { font-size: var(--fs-sm); color: var(--text-soft); }
+
+.pillars {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.4rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.pillar {
+  padding: 1.75rem 1.5rem;
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  transition: transform var(--t-mid), border-color var(--t-mid);
+}
+
+.pillar:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, 0.28); }
+
+.pillar h3 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.05rem; margin-bottom: 0.55rem; }
+.pillar h3 svg { width: 1.2rem; height: 1.2rem; color: var(--brand-glow); flex: none; }
+.pillar p { font-size: var(--fs-sm); color: rgba(255, 255, 255, 0.68); }
+
+/* ---------- 11. Timeline ---------- */
+.timeline { position: relative; display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--brand), var(--brand-accent), transparent);
+}
+
+.tl-item { position: relative; padding-left: 2.75rem; }
+
+.tl-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.4rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--brand);
+  box-shadow: 0 0 0 4px var(--bg-alt);
+}
+
+.tl-year {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--brand);
+}
+
+.tl-item h3 { font-size: 1.12rem; margin-bottom: 0.35rem; }
+.tl-item p { font-size: var(--fs-sm); color: var(--text-soft); max-width: 34rem; }
+
+/* ---------- 12. Products ---------- */
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: #fff;
+  overflow: hidden;
+  transition: transform var(--t-mid), box-shadow var(--t-mid), border-color var(--t-mid);
+}
+
+.product:hover {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--brand) 30%, var(--line));
+  box-shadow: var(--sh-3);
+}
+
+/* Standardised media wrapper. Every product card on every page gets an
+   identical 4:3 box regardless of what the source image's native ratio is, so
+   card heights line up across companies. min-height/max-height are cleared
+   because either one would clamp the box back out of shape and reintroduce
+   per-image variance.
+
+   The wrapper is deliberately frameless - no background, border or radius - so
+   the fitted image sits directly on the card's white surface and the
+   letterbox area is simply more card. That is what lets the box be fixed
+   without the padding bars looking like a mistake. overflow stays because the
+   hover zoom relies on this element to clip the scaled media. */
+.product__figure {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  transition: box-shadow var(--t-mid);
+}
+
+/* Real product photography, as opposed to a vector icon. */
+.product__figure--photo {
+  /* Intentionally empty. The class stays in the markup as a marker that the
+     figure holds real photography rather than a vector icon - useful to the
+     wiring script and to the geometry probe. It deliberately sets no geometry:
+     an earlier max-height here let photo boxes grow taller than icon boxes,
+     which is exactly the inconsistency this wrapper now removes. */
+}
+
+/* One anatomy for all 38 product cards, so icon size and the call-to-action
+   position live here instead of being repeated as inline styles per card.
+   Both selectors need two classes: `.product__figure svg` below is (0,1,1) and
+   forces width/height to auto, and would otherwise beat a single class. */
+.product__figure .product__icon {
+  width: 4.25rem;
+  height: 4.25rem;
+  color: var(--brand);
+}
+
+/* Pushes the action to the bottom of the card so it lines up across a row
+   regardless of how much copy or how many chips sit above it. */
+.product > .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* min-width/min-height:0 is required â€” as a grid item the image would
+   otherwise take an automatic minimum size equal to its intrinsic size,
+   and min-height beats max-height, so tall images would overflow and get
+   cropped by the figure instead of being contained. */
+.product__figure img,
+.product__figure svg {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  /* Contained zoom. The figure already clips and centres its media, so
+     scaling crops the edges cleanly instead of letting the image escape the
+     card. Uses the independent `scale` property rather than `transform` so it
+     composes with the reveal animation instead of replacing it â€” the same
+     reason the hover lift lives on the card, not the figure. */
+  scale: 1;
+  transition: scale var(--t-slow);
+}
+
+/* Controlled scaling. The wrapper above is a fixed 4:3 box, so a photo is
+   fitted into it rather than sizing itself: width/height 100% makes the
+   element fill the box and object-fit:contain - inherited from the rule
+   above - scales the image inside that box with its ratio intact. Nothing is
+   ever stretched or cropped, and because the wrapper has no background the
+   leftover area is just the card's white.
+
+   Scoped to a direct-child img on purpose: the other svg inside these figures
+   is the .zoom-hint magnifier injected by site.js, which must stay 16px, and
+   the card icons are sized by .product__figure .product__icon above. */
+.product__figure > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* The figure no longer has a border or panel to tint, so hover feedback comes
+   from the media zoom below. Keyboard users still need a visible indicator,
+   since the figure is the lightbox trigger, so focus gets an explicit ring. */
+.product__figure:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}
+
+.product:hover .product__figure img,
+.product:hover .product__figure svg,
+.product__figure:hover img,
+.product__figure:hover svg,
+.product__figure:focus-visible img,
+.product__figure:focus-visible svg {
+  scale: 1.06;
+}
+
+.product h3 { font-size: 1.12rem; }
+.product p { font-size: var(--fs-sm); color: var(--text-soft); flex: 1; }
+
+/* Catalogue index number, top-left of the figure. Positioned rather than
+   in flow so it never takes part in the figure's centring grid. Mixed toward
+   --text instead of faded with opacity: opacity would composite the glyph down
+   to roughly 3:1 on the alt background. This lands near 6.3:1 for Manatec and
+   clears AA for the lighter brand palettes too. */
+.product__no {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.75rem;
+  z-index: 2;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--brand) 78%, var(--text));
+}
+
+.specs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.15rem; }
+
+.spec {
+  padding: 0.28rem 0.6rem;
+  border-radius: var(--r-sm);
+  background: var(--brand-tint);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--brand-deep);
+  white-space: nowrap;
+}
+
+.specs--key { flex-direction: column; gap: 0.75rem; }
+
+.specs--key .spec {
+  background: transparent;
+  padding: 0;
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  white-space: normal;
+  color: var(--text-soft);
+  font-weight: 500;
+  font-size: var(--fs-sm);
+}
+
+.specs--key .spec b {
+  font-family: var(--font-display);
+  color: var(--ink-900);
+  font-weight: 650;
+  min-width: 8.5rem;
+}
+
+.product .btn { margin-top: 0.35rem; align-self: flex-start; }
+
+/* ---------- 13. Media frames ---------- */
+/* A fixed-ratio box with the image contained inside it, so the whole
+   product is always visible and can never collide with surrounding text.
+   site.js sets --ar from the image's real proportions; without it a portrait
+   photo is letterboxed inside a 4:3 box and the leftover bands read as a large
+   empty area. The clamp keeps one odd asset from producing a degenerate box. */
+.frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: clamp(0.62, var(--ar, 4 / 3), 2.4);
+  min-height: 16rem;
+  /* Safety net: in a very wide column a portrait photo would otherwise drive the
+     box to an extreme height. Past this the image is contained again. */
+  max-height: 46rem;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-3);
+}
+
+.frame img,
+.frame svg {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  /* A mat around the picture, not a void: at 3vw this reached 2.25rem per side
+     and read as empty space rather than breathing room. */
+  padding: clamp(0.75rem, 1.5vw, 1.5rem);
+}
+
+.frame--dark {
+  background:
+    radial-gradient(90% 90% at 30% 10%, color-mix(in srgb, var(--brand) 40%, var(--brand-ink)) 0%, transparent 60%),
+    var(--brand-ink);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.frame__accent {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--r-md);
+  background: linear-gradient(140deg, var(--brand), var(--brand-accent));
+  opacity: 0.85;
+  z-index: 2;
+}
+
+.chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1rem;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--sh-2);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--ink-900);
+  z-index: 3;
+}
+
+.chip svg { width: 1rem; height: 1rem; color: var(--brand); flex: none; }
+.chip--tl { top: 1.25rem; left: 1.25rem; }
+.chip--br { bottom: 1.25rem; right: 1.25rem; }
+
+/* ---------- 14. Accordion ---------- */
+.accordion { border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: #fff; }
+.accordion__item + .accordion__item { border-top: 1px solid var(--line); }
+.accordion__item h3 { font-size: inherit; font-weight: inherit; letter-spacing: normal; }
+
+.accordion__btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  width: 100%;
+  padding: 1.25rem 1.5rem;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 650;
+  color: var(--ink-900);
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+
+.accordion__btn:hover { background: var(--slate-50); color: var(--brand); }
+
+.accordion__btn .caret { flex: none; width: 1.15rem; height: 1.15rem; color: var(--brand); transition: transform var(--t-mid); }
+.accordion__btn[aria-expanded="true"] .caret { transform: rotate(45deg); }
+
+.accordion__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 340ms var(--ease-out); }
+.accordion__panel[data-open="true"] { grid-template-rows: 1fr; }
+.accordion__panel > div { overflow: hidden; }
+.accordion__panel p { padding: 0 1.5rem 1.4rem; font-size: var(--fs-sm); color: var(--text-soft); }
+
+/* Content settles a beat after the row finishes opening. */
+.accordion__panel > div > * {
+  opacity: 0;
+  translate: 0 -6px;
+  transition: opacity 260ms var(--ease-out), translate 260ms var(--ease-out);
+}
+
+.accordion__panel[data-open="true"] > div > * { opacity: 1; translate: 0 0; }
+
+/* ---------- 15. Contact ---------- */
+.info-list { display: flex; flex-direction: column; gap: 1rem; }
+
+.info {
+  display: flex;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: #fff;
+  transition: border-color var(--t-mid), transform var(--t-mid), box-shadow var(--t-mid);
+}
+
+.info:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand) 30%, var(--line));
+  box-shadow: var(--sh-2);
+}
+
+.info__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: var(--r-md);
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+
+.info__icon svg { width: 1.3rem; height: 1.3rem; }
+.info h3 { font-size: 0.98rem; margin-bottom: 0.15rem; }
+.info p, .info a { font-size: var(--fs-sm); color: var(--text-soft); transition: color var(--t-fast); }
+.info a:hover { color: var(--brand); }
+
+.info__copy {
+  margin-left: auto;
+  flex: none;
+  align-self: center;
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--text-soft);
+  transition: all var(--t-fast);
+}
+
+.info__copy:hover { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+.form {
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: #fff;
+  box-shadow: var(--sh-2);
+}
+
+.form__row { display: grid; gap: 1.1rem; margin-bottom: 1.1rem; }
+
+@media (min-width: 40rem) {
+  .form__row--2 { grid-template-columns: 1fr 1fr; }
+}
+
+.field { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.field label {
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--slate-700);
+}
+
+.field label .req { color: var(--brand-deep); }
+
+.field input, .field textarea, .field select {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--slate-50);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast), background-color var(--t-fast);
+}
+
+.field input::placeholder, .field textarea::placeholder { color: var(--text-faint); }
+
+.field input:focus, .field textarea:focus, .field select:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 16%, transparent);
+}
+
+.field textarea { resize: vertical; min-height: 8.5rem; }
+
+.field select {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 1.05rem;
+  padding-right: 2.5rem;
+  cursor: pointer;
+}
+
+.field__error { font-size: 0.76rem; font-weight: 600; color: #dc2626; }
+
+.field.has-error input, .field.has-error textarea, .field.has-error select { border-color: #dc2626; background: #fef2f2; }
+
+.check { display: flex; align-items: flex-start; gap: 0.65rem; font-size: var(--fs-sm); color: var(--text-soft); cursor: pointer; }
+.check input { flex: none; width: 1.1rem; height: 1.1rem; margin-top: 0.2rem; accent-color: var(--brand); cursor: pointer; }
+
+.form__note { font-size: 0.78rem; color: var(--text-faint); margin-top: 0.9rem; text-align: center; }
+
+.form__status {
+  display: none;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  border: 1px solid;
+}
+
+.form__status.is-visible { display: flex; }
+.form__status[data-state="ok"] { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+.form__status[data-state="error"] { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+.form__status svg { width: 1.2rem; height: 1.2rem; flex: none; margin-top: 0.15rem; }
+
+/* ---------- 16. CTA + breadcrumbs ---------- */
+.cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(3.5rem, 7vw, 5.5rem);
+  background:
+    radial-gradient(90% 130% at 88% 10%, var(--brand) 0%, transparent 55%),
+    linear-gradient(135deg, var(--brand-ink) 0%, color-mix(in srgb, var(--brand-ink) 78%, var(--brand)) 100%);
+  color: rgba(255, 255, 255, 0.78);
+  text-align: center;
+}
+
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(90% 90% at 50% 50%, #000 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(90% 90% at 50% 50%, #000 0%, transparent 75%);
+}
+
+.cta h2 { color: #fff; margin-bottom: 1rem; }
+.cta p { max-width: 38rem; margin-inline: auto; font-size: var(--fs-md); }
+.cta__actions { display: flex; flex-wrap: wrap; gap: 0.85rem; justify-content: center; margin-top: 2.25rem; }
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.crumbs a { transition: color var(--t-fast); }
+.crumbs a:hover { color: #fff; }
+.crumbs .sep { opacity: 0.5; }
+.crumbs [aria-current="page"] { color: var(--brand-glow); }
+
+/* Sub-header Breadcrumb Bar */
+.sub-breadcrumb-bar {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 99;
+  background: var(--brand-tint);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 0.7rem 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+.sub-breadcrumb-bar .crumbs {
+  justify-content: flex-start;
+  margin-top: 0;
+  color: var(--text-soft);
+}
+.sub-breadcrumb-bar .crumbs a {
+  color: var(--brand);
+  font-weight: 600;
+}
+.sub-breadcrumb-bar .crumbs a:hover {
+  text-decoration: underline;
+  color: var(--brand-deep);
+}
+.sub-breadcrumb-bar .crumbs [aria-current="page"] {
+  color: #000000;
+  font-weight: 700;
+}
+.sub-breadcrumb-bar .crumbs .sep {
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+/* ---------- 17. Footer ---------- */
+.site-footer {
+  background: var(--brand-ink);
+  color: rgba(255, 255, 255, 0.62);
+  padding-block: clamp(3rem, 6vw, 4.5rem) 2rem;
+  font-size: var(--fs-sm);
+}
+
+.footer-top {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3rem);
+  padding-bottom: 2.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 56rem) {
+  .footer-top { grid-template-columns: 1.6fr 1fr 1fr 1.3fr; }
+}
+
+.site-footer h4 {
+  color: #fff;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  margin-bottom: 1.1rem;
+}
+
+.site-footer .brand-text strong { color: #fff; }
+.site-footer .brand-text small { color: rgba(255, 255, 255, 0.45); }
+
+.footer-about p { margin-top: 1.1rem; max-width: 26rem; }
+.footer-links { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(255, 255, 255, 0.62);
+  transition: color var(--t-fast);
+}
+
+.footer-links a::before {
+  content: "";
+  width: 0;
+  height: 1px;
+  background: var(--brand-accent);
+  transition: width var(--t-fast);
+}
+
+.footer-links a:hover { color: #fff; }
+.footer-links a:hover::before { width: 0.7rem; }
+
+.footer-contact { display: flex; flex-direction: column; gap: 0.85rem; }
+.footer-contact li { display: flex; gap: 0.7rem; align-items: flex-start; }
+
+.footer-contact svg {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: 0.2rem;
+  color: var(--brand-accent);
+}
+
+.footer-contact a { transition: color var(--t-fast); }
+.footer-contact a:hover { color: #fff; }
+
+.socials { display: flex; gap: 0.6rem; margin-top: 1.5rem; }
+
+.socials a {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.7);
+  transition: all var(--t-mid);
+}
+
+.socials svg { width: 1.1rem; height: 1.1rem; }
+.socials a:hover { background: var(--brand); border-color: var(--brand); color: #fff; transform: translateY(-3px); }
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.75rem;
+  font-size: var(--fs-xs);
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.footer-legal { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.footer-legal a { transition: color var(--t-fast); }
+.footer-legal a:hover { color: #fff; }
+
+/* ---------- 18. Reveals ---------- */
+/* The offset rides on the independent `translate`/`scale` properties instead of
+   `transform`. `[data-reveal].is-in` matches at the same specificity as the
+   component hover rules in sections 9-14, and it is declared later, so a
+   `transform: none` here would silently kill every hover lift on a revealed
+   card. Separate properties compose instead of competing. */
+[data-reveal] {
+  opacity: 0;
+  translate: 0 22px;
+  transition: opacity 700ms var(--ease-out), translate 700ms var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+[data-reveal="fade"] { translate: none; }
+[data-reveal="left"] { translate: -28px 0; }
+[data-reveal="right"] { translate: 28px 0; }
+[data-reveal="scale"] { translate: none; scale: 0.95; }
+[data-reveal].is-in { opacity: 1; translate: none; scale: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.text-centre { text-align: center; }
+
+/* ---------- 19. Motion + interaction ---------- */
+@keyframes ae-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4%, -5%, 0) scale(1.14); }
+}
+
+@keyframes ae-shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes ae-spin { to { transform: rotate(360deg); } }
+
+@keyframes ae-ripple {
+  to { transform: scale(2.8); opacity: 0; }
+}
+
+@keyframes ae-draw-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes ae-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ae-toast-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ae-toast-out {
+  to { opacity: 0; transform: translateY(10px) scale(0.97); }
+}
+
+/* Long headings read better balanced; body copy avoids single-word orphans. */
+h1, h2, .head h2, .banner h1 { text-wrap: balance; }
+p, li, .lead { text-wrap: pretty; }
+
+/* Gradient display type gets a slow sheen. background-size is widened first so
+   the slide is visible rather than clamped to the text box. */
+.grad {
+  background-size: 220% 100%;
+  animation: ae-shimmer 11s var(--ease) infinite;
+}
+
+/* Drifting colour wash behind the hero and the company banners. Sits at -3 so
+   the blueprint canvas (-2) and the grid overlay (-1) still layer above it. */
+.hero::before,
+.banner::before {
+  content: "";
+  position: absolute;
+  z-index: -3;
+  top: -22rem;
+  left: -16rem;
+  width: 52rem;
+  height: 52rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 42%, color-mix(in srgb, var(--brand) 46%, transparent) 0%, transparent 58%),
+    radial-gradient(circle at 68% 62%, color-mix(in srgb, var(--brand-accent) 30%, transparent) 0%, transparent 55%);
+  filter: blur(64px);
+  opacity: 0.5;
+  pointer-events: none;
+  animation: ae-drift 26s var(--ease) infinite;
+}
+
+/* Reading progress */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 130;
+  width: 100%;
+  height: 3px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--t-mid);
+}
+
+.scroll-progress.is-on { opacity: 1; }
+
+.scroll-progress__bar {
+  width: 100%;
+  height: 100%;
+  transform: scaleX(var(--p, 0));
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--brand), var(--brand-accent));
+}
+
+/* Back to top */
+.to-top {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 115;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--brand);
+  box-shadow: var(--sh-2);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 14px;
+  transition: opacity var(--t-mid), visibility var(--t-mid), translate var(--t-mid),
+    transform var(--t-fast), background-color var(--t-mid), color var(--t-mid),
+    border-color var(--t-mid), box-shadow var(--t-mid);
+}
+
+.to-top.is-on { opacity: 1; visibility: visible; translate: 0 0; }
+.to-top:hover { transform: translateY(-3px); background: var(--brand); border-color: transparent; color: #fff; box-shadow: var(--sh-brand); }
+.to-top .ico { width: 1.15rem; height: 1.15rem; }
+
+/* Press feedback. Hosts must clip, hence overflow:hidden here. */
+.to-top { overflow: hidden; }
+
+/* Press feedback */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.26;
+  pointer-events: none;
+  translate: -50% -50%;
+  animation: ae-ripple 620ms var(--ease-out) forwards;
+}
+
+.btn.is-sending { pointer-events: none; opacity: 0.85; }
+
+.btn__spin {
+  display: none;
+  width: 1.05em;
+  height: 1.05em;
+  border: 2px solid color-mix(in srgb, currentColor 34%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: ae-spin 720ms linear infinite;
+}
+
+.btn.is-sending .btn__spin { display: inline-block; }
+
+/* Cursor spotlight. Uses ::after, which none of these components claim. */
+.card::after,
+.product::after,
+.brand-card::after,
+.step::after,
+.pillar::after,
+.tl-item::after,
+.info::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--brand) 15%, transparent), transparent 68%);
+  transition: opacity var(--t-mid);
+}
+
+.card:hover::after,
+.product:hover::after,
+.brand-card:hover::after,
+.step:hover::after,
+.pillar:hover::after,
+.tl-item:hover::after,
+.info:hover::after { opacity: 1; }
+
+.card > *,
+.product > *,
+.brand-card > *,
+.step > *,
+.pillar > *,
+.tl-item > *,
+.info > * { position: relative; z-index: 1; }
+
+/* Pointer tilt. site.js writes the whole transform inline (perspective +
+   rotation + the component's own lift) so this layer never competes with the
+   hover rules in sections 9-14; only the easing curve lives here. */
+.tilt { transition: transform 420ms var(--ease-out), box-shadow var(--t-mid), border-color var(--t-mid); }
+.tilt.is-tilting { transition: transform 90ms linear; }
+
+/* Logos stay in full colour at rest. A muted-to-full hover state is not applied
+   here: several marks (KÃ¤rcher, Yokogawa) are dark-on-transparent, so
+   desaturating them reads as broken rather than premium. */
+/* Word-by-word heading reveal. Hooked on the data-split attribute, not a class:
+   .split is already the two-column layout wrapper in section 4, and reusing it
+   here turned every heading into display:grid with a clamp(2rem, 5vw, 4.5rem)
+   column gap. */
+[data-split] .split-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+[data-split] .split-w > span {
+  display: inline-block;
+  translate: 0 108%;
+  transition: translate 780ms var(--ease-out);
+  transition-delay: var(--wd, 0ms);
+}
+
+.is-in [data-split] .split-w > span,
+[data-split].is-in .split-w > span { translate: 0 0; }
+
+/* Media fades in once decoded, so lazy images do not pop. The class is added by
+   site.js only while an image is still pending, so a failed script leaves every
+   image visible rather than invisible. */
+.media-fade { opacity: 0; transition: opacity 620ms var(--ease-out); }
+.media-fade.is-loaded { opacity: 1; }
+
+.zoomable { cursor: zoom-in; }
+
+.zoom-hint {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--brand);
+  box-shadow: var(--sh-2);
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity var(--t-mid), translate var(--t-mid);
+}
+
+/* The frame/figure contain rules (auto sizing, responsive padding) also match
+   this badge's nested <svg>. Inside a 2.1rem circle that padding clamped the
+   glyph's content box to 0, leaving a bare white dot. These selectors are
+   deliberately more specific so the reset always wins. */
+.zoom-hint svg,
+.frame .zoom-hint svg,
+.product__figure .zoom-hint svg {
+  width: 1rem;
+  height: 1rem;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  flex: none;
+  display: block;
+}
+
+.zoomable:hover .zoom-hint,
+.zoomable:focus-visible .zoom-hint { opacity: 1; translate: 0 0; }
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: rgba(7, 13, 24, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  /* visibility is stepped, not eased: flip it instantly on open so the close
+     button can take focus immediately, and delay it until the fade finishes on
+     close. A plain transition here leaves the dialog hidden â€” and therefore
+     unfocusable â€” for its whole duration. */
+  transition: opacity var(--t-mid), visibility 0s linear var(--t-mid);
+}
+
+.lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--t-mid), visibility 0s linear 0s;
+}
+
+.lightbox__figure {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  max-width: min(72rem, 100%);
+  scale: 0.94;
+  transition: scale 400ms var(--ease-out);
+}
+
+.lightbox.is-open .lightbox__figure { scale: 1; }
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 76vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--r-lg);
+  background: #fff;
+  box-shadow: var(--sh-3);
+}
+
+.lightbox figcaption {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.lightbox__close {
+  position: absolute;
+  top: clamp(0.75rem, 2vw, 1.5rem);
+  right: clamp(0.75rem, 2vw, 1.5rem);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  transition: background-color var(--t-mid), transform var(--t-mid);
+}
+
+.lightbox__close:hover { background: rgba(255, 255, 255, 0.24); transform: rotate(90deg); }
+.lightbox__close svg { width: 1.2rem; height: 1.2rem; }
+
+/* Toasts */
+.toasts {
+  position: fixed;
+  z-index: 210;
+  left: 50%;
+  bottom: clamp(1rem, 4vw, 2rem);
+  translate: -50% 0;
+  display: grid;
+  gap: 0.5rem;
+  width: min(26rem, calc(100% - 2rem));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1.05rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--r-md);
+  background: var(--ink-900);
+  color: #fff;
+  font-size: var(--fs-sm);
+  box-shadow: var(--sh-3);
+  animation: ae-toast-in 320ms var(--ease-out) both;
+}
+
+.toast.is-out { animation: ae-toast-out 240ms var(--ease) forwards; }
+.toast svg { width: 1.15rem; height: 1.15rem; flex: none; margin-top: 0.15rem; color: var(--green-600); }
+.toast--error svg { color: #f87171; }
+
+/* Brand filter */
+.brand-filter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.chip-filter {
+  position: relative;
+  overflow: hidden;
+  padding: 0.5rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: #fff;
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--text-soft);
+  transition: background-color var(--t-mid), color var(--t-mid),
+    border-color var(--t-mid), transform var(--t-fast);
+}
+
+.chip-filter:hover { border-color: var(--brand); color: var(--brand); transform: translateY(-2px); }
+
+.chip-filter[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: transparent;
+  color: var(--brand-on-brand);
+}
+
+/* .brand-card is display:flex, which would otherwise beat the hidden attribute. */
+.brand-grid .brand-card[hidden] { display: none; }
+
+.brand-empty {
+  margin: 0 auto;
+  color: var(--text-soft);
+  font-size: var(--fs-sm);
+}
+
+/* Scrollspy state, set by site.js on the section currently in view. */
+.nav-link.is-current { color: var(--brand); }
+.nav-link.is-current::after { transform: scaleX(1); }
+
+/* Live character count under the enquiry textarea. */
+.field__count {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-faint);
+  text-align: right;
+}
+
+.field__count.is-ok { color: var(--green-600); }
+
+/* Timeline spine draws itself in once the first milestone reveals. */
+.timeline:has(.is-in)::before {
+  transform-origin: top center;
+  animation: ae-draw-y 1100ms var(--ease-out) both;
+}
+
+.tl-item.is-in::before { animation: ae-rise 520ms var(--ease-out) both; }
+
+.stat { transition: background-color var(--t-mid); }
+.stat:hover { background: var(--brand-tint); }
+
+/* ---------- 20. Preferences + print ---------- */
+/* Reduced motion: everything animated above collapses to its static end state.
+   The granular rules come first because they are more specific than the blanket
+   override that follows. */
+@media (prefers-reduced-motion: reduce) {
+  .grad,
+  .hero::before,
+  .banner::before,
+  .tl-item.is-in::before,
+  .timeline:has(.is-in)::before,
+  .btn__spin,
+  .toast,
+  .toast.is-out { animation: none; }
+
+  [data-split] .split-w > span { translate: none; transition: none; }
+  /* The blanket rule below forces a 0.01ms transition-duration, which turns the
+     lightbox's instant visibility flip back into a real transition and leaves
+     the close button unfocusable. Clearing transition-property beats shortening
+     the duration, because there is then nothing left to transition. */
+  .lightbox, .lightbox.is-open { transition: none; }
+  .btn:hover, .btn:active, .card:hover, .product:hover, .brand-card:hover,
+  .to-top:hover, .chip-filter:hover, .link-arrow:active { transform: none; }
+  .product__figure img, .product__figure svg { scale: 1; transition: none; }
+  .tilt { transform: none !important; }
+  .media-fade { opacity: 1; }
+  [data-reveal] { opacity: 1; translate: none; scale: none; }
+  .hero__canvas { display: none; }
+  html { scroll-behavior: auto; }
+
+  /* Blanket catch-all for anything not named above. */
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root { --line: #94a3b8; --text-soft: #1e293b; }
+  .card, .brand-card, .product, .info { border-width: 2px; }
+}
+
+@media print {
+  body { background: #fff; color: #000; }
+
+  .site-header, .site-footer, .nav-toggle, .hero__canvas, .cta, .btn, .nav-scrim { display: none !important; }
+
+  .scroll-progress, .to-top, .lightbox, .toasts, .brand-filter, .zoom-hint { display: none !important; }
+
+  .shell { max-width: none; padding-inline: 0; }
+  .section { padding-block: 1.5rem; break-inside: avoid; }
+  [data-reveal] { opacity: 1 !important; translate: none !important; scale: none !important; }
+  [data-split] .split-w > span { translate: none !important; }
+  [data-split] .split-w { overflow: visible; }
+  .brand-card[hidden] { display: flex !important; }
+  .media-fade { opacity: 1 !important; }
+}
+
