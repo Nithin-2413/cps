@@ -1,6 +1,36 @@
+const { gsap, ScrollTrigger, animate, stagger } = window.director;
+gsap.registerPlugin(ScrollTrigger);
 const one = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
-const reduced = matchMedia("(prefers-reduced-motion:reduce)");
+const systemMotion = matchMedia("(prefers-reduced-motion:reduce)");
+let optedIn = new URLSearchParams(location.search).get("motion") === "on";
+try {
+  if (optedIn) sessionStorage.setItem("motion", "on");
+  optedIn = sessionStorage.getItem("motion") === "on";
+} catch {}
+const reduced = optedIn ? matchMedia("not all") : systemMotion;
+const motionQuery = optedIn ? "all" : "(prefers-reduced-motion: no-preference)";
+if (optedIn)
+  for (const sheet of document.styleSheets) {
+    if (!sheet.href || !sheet.href.startsWith(location.origin + "/")) continue;
+    for (const rule of sheet.cssRules)
+      if (rule.media?.mediaText.includes("prefers-reduced-motion: reduce"))
+        rule.media.mediaText = "not all";
+  }
+if (systemMotion.matches) {
+  const toggle = document.createElement("button");
+  toggle.className = "motionToggle";
+  toggle.textContent = optedIn ? "Reduce motion" : "Enable 3D scroll";
+  toggle.onclick = () => {
+    const url = new URL(location.href);
+    url.searchParams.set("motion", optedIn ? "off" : "on");
+    try {
+      sessionStorage.removeItem("motion");
+    } catch {}
+    location.assign(url.href);
+  };
+  document.body.append(toggle);
+}
 const clamp = (n) => Math.min(1, Math.max(0, n));
 const smooth = (n) => clamp(n) ** 2 * (3 - 2 * clamp(n));
 const film = one(".film"),
@@ -19,10 +49,67 @@ let time = 0,
   goal = null,
   request = 0,
   last = 0;
-const stat = () =>
-  reduced.matches ||
-  innerHeight < 540 ||
-  (innerWidth < 850 && innerHeight < 670);
+const stat = () => reduced.matches;
+const playhead = { position: 0 };
+const stops = all(".chapters button");
+let current = -1;
+const beats = [0, 15, 35, 50, 65, 85, 100];
+const cue = [0, 0.25, 0.446, 0.59, 0.758, 0.978];
+function jump(chapter) {
+  const y =
+    film.offsetTop + (film.offsetHeight - stage.offsetHeight) * cue[chapter];
+  scrollTo({ top: y, behavior: reduced.matches ? "instant" : "smooth" });
+}
+if (film) {
+  stops.forEach((b, i) => (b.onclick = () => jump(i)));
+  gsap.matchMedia().add(motionQuery, () => {
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        id: "rotor",
+        trigger: film,
+        start: "top top",
+        end: () => "+=" + (film.offsetHeight - stage.offsetHeight),
+        scrub: 0.16,
+        invalidateOnRefresh: true,
+      },
+      defaults: { ease: "none" },
+    });
+    for (let i = 0; i < 6; i++)
+      tl.to(
+        playhead,
+        { position: i + 1, duration: beats[i + 1] - beats[i], onUpdate: queue },
+        beats[i],
+      );
+    tl.fromTo(
+      ".depth",
+      { scale: 1, xPercent: 0 },
+      { scale: 1.7, xPercent: -13, duration: 50 },
+      0,
+    )
+      .to(".depth", { scale: 1.1, xPercent: 5, duration: 50 }, 50)
+      .fromTo(
+        ".giant",
+        { letterSpacing: "-.12em" },
+        { letterSpacing: ".04em", duration: 35 },
+        0,
+      )
+      .fromTo(".readout div", { scaleX: 0 }, { scaleX: 1, duration: 100 }, 0);
+    gsap.fromTo(
+      ".compare .shell",
+      { clipPath: "inset(0% 0% 80% 0%)", yPercent: 16 },
+      {
+        clipPath: "inset(0% 0% 0% 0%)",
+        yPercent: 0,
+        scrollTrigger: {
+          trigger: ".compare",
+          start: "top 95%",
+          end: "top 20%",
+          scrub: true,
+        },
+      },
+    );
+  });
+}
 function queue() {
   if (!request) request = requestAnimationFrame(frame);
 }
@@ -45,12 +132,15 @@ function frame(now) {
       stage.querySelector(".giant").after(canvas);
       finale.classList.remove("live");
     }
-    const target = fixed
-      ? clamp(-rect.top / (rect.height - stage.offsetHeight)) * 5.25
-      : 4;
-    time += (target - time) * (dt >= 75 || !fixed ? 1 : 1 - Math.exp(-dt / 58));
-    if (Math.abs(target - time) > 0.001) queue();
-    else time = target;
+    time = fixed ? playhead.position : 4;
+    const chapter = Math.min(5, Math.floor(time));
+    if (current !== chapter) {
+      current = chapter;
+      one(".readout span").textContent = "0" + (chapter + 1);
+      stops.forEach((el, i) =>
+        el.setAttribute("aria-current", String(i === chapter)),
+      );
+    }
     if (goal !== null) {
       spread += (goal - spread) * 0.22;
       if (Math.abs(goal - spread) > 0.002) queue();
@@ -59,7 +149,7 @@ function frame(now) {
     if (rect.bottom > 0 && rect.top < innerHeight) {
       const t = time;
       one(".tools").children[1].textContent =
-        (spread ?? smooth((t - 4.05) / 0.85)) > 0.5
+        (spread ?? smooth((t - 4.4) / 0.55)) > 0.5
           ? "Assemble"
           : "Separate parts";
       if (fixed) {
@@ -68,16 +158,39 @@ function frame(now) {
           smooth((t - 1) / 2) * (1 - smooth(t - 4)),
         );
         stage.style.setProperty("--zoom", 1 + 0.2 * smooth(t * 1.6));
-        stage.style.setProperty("--ink", draw ? smooth(t * 2.4) : 0);
+        stage.style.setProperty("--ink", draw ? 1 : 0);
         stage.style.setProperty(
           "--giant",
-          Math.sin(Math.PI * clamp((t - 0.42) / 1.38)),
+          Math.sin(Math.PI * clamp((t - 0.62) / 1.55)) +
+            Math.sin(Math.PI * clamp((t - 2.95) / 1.1)),
         );
-        stage.style.setProperty("--slide", (1 - t) * 20 + "vw");
+        one(".giant").textContent = t < 2.6 ? "AIR" : "AXIS";
+        stage.style.setProperty(
+          "--slide",
+          (t < 2.6 ? 1.4 - t : 3.5 - t) * 26 + "vw",
+        );
+        stage.style.setProperty(
+          "--hue",
+          Math.sin(t * 1.45) * 22 - 36 * smooth(t - 4.85) + "deg",
+        );
         scenes.forEach((el, i) => {
-          const delta = i === 4 ? Math.min(t - i, 0) : t - i;
-          const opacity = 1 - smooth((Math.abs(delta) - 0.24) / 0.35);
-          el.style.opacity = opacity;
+          const delta =
+            i === 0
+              ? Math.max(0, t - 0.5)
+              : i === 5
+                ? Math.min(0, t - 5.5)
+                : t - i - 0.5;
+          const entrance =
+            i === 3 || i === 5 ? smooth((t - i - 0.29) / 0.22) : 1;
+          const opacity =
+            entrance * (1 - smooth((Math.abs(delta) - 0.32) / 0.22));
+          el.style.clipPath =
+            "inset(0 " +
+            (delta < 0 ? (1 - opacity) * 100 : 0) +
+            "% 0 " +
+            (delta > 0 ? (1 - opacity) * 100 : 0) +
+            "%)";
+          el.style.opacity = Math.min(1, opacity * 2);
           el.inert = opacity < 0.35;
           el.style.transform =
             "perspective(900px) translate3d(" +
@@ -91,7 +204,7 @@ function frame(now) {
           el.inert = false;
           el.style.cssText = "";
         });
-      if (draw && fixed && t > 0) draw(t, angle, focus, spread);
+      if (draw && fixed) draw(t, angle, focus, spread);
     }
     const g = gallery.getBoundingClientRect();
     rail.style.setProperty(
@@ -101,7 +214,7 @@ function frame(now) {
   }
   if (banner && !stat()) {
     const p = clamp(scrollY / banner.offsetHeight);
-    banner.style.setProperty("--s", 1 + p * 0.48);
+    banner.style.setProperty("--s", 1 + p * 0.12);
     banner.style.setProperty("--drop", p * 25 + "%");
     banner.style.setProperty("--cut", p * 14 + "%");
   }
@@ -138,7 +251,7 @@ if (film) {
     queue();
   };
   buttons[1].onclick = () => {
-    spread ??= smooth((time - 4.05) / 0.85);
+    spread ??= smooth((time - 4.4) / 0.55);
     goal = spread > 0.5 ? 0 : 1;
     buttons[1].textContent = goal ? "Assemble" : "Separate parts";
     queue();
@@ -160,9 +273,7 @@ if (film) {
   function seek() {
     if (!stat())
       scrollTo({
-        top:
-          film.offsetTop +
-          ((film.offsetHeight - stage.offsetHeight) * 4) / 5.25,
+        top: film.offsetTop + (film.offsetHeight - stage.offsetHeight) * cue[4],
         behavior: reduced.matches ? "instant" : "smooth",
       });
   }
@@ -175,6 +286,12 @@ if (film) {
       }
     }),
   );
+  one(".lower a").onclick = (e) => {
+    if (stat()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    jump(1);
+  };
   if (location.hash === "#blueprint") requestAnimationFrame(seek);
   rail.onfocusin = (e) => {
     if (!stat() && e.target.matches(":focus-visible")) {
@@ -197,64 +314,224 @@ if (film) {
     queue();
   };
   canvas.addEventListener("webglcontextlost", fallback);
-  import("./rotor.js")
-    .then((m) => {
-      draw = m.create(canvas);
-      draw(time, 0, 0, null);
-      stage.classList.add("ready");
-      tools.hidden = false;
-      queue();
-    })
-    .catch(fallback);
+  const init = () =>
+    import("./rotor.js?v=6")
+      .then((m) => {
+        draw = m.create(canvas);
+
+        stage.classList.add("ready");
+        tools.hidden = false;
+        queue();
+      })
+      .catch(fallback);
+  if (!stat()) init();
+  else
+    reduced.addEventListener("change", () => {
+      if (!stat() && !draw) init();
+    });
 }
 addEventListener("scroll", queue, { passive: true });
 addEventListener("resize", queue);
 reduced.onchange = queue;
 queue();
-const spot = one(".spot");
-if (spot) {
+const deck = one(".collection");
+if (deck) {
+  banner
+    .querySelector(".shell")
+    .insertAdjacentHTML(
+      "beforeend",
+      '<a href="#explorer" class="browse">Explore products ↓</a>',
+    );
   const items = all(
     "article.product,article.brand-card,article.card:has(.range-art)",
   );
-  let index = 0;
-  function show(next) {
-    index = (next + items.length) % items.length;
-    const item = items[index],
+  const pick = (s) => deck.querySelector(s);
+  const track = pick(".miniatures"),
+    art = pick(".object"),
+    details = pick(".facts");
+  const slides = items.map((item, i) => {
+    const button = document.createElement("button");
+    const image = item.querySelector("img").cloneNode();
+    image.loading = "lazy";
+    button.setAttribute(
+      "aria-label",
+      "Show " + item.querySelector("h3").textContent.trim(),
+    );
+    image.alt = "";
+    button.append(image);
+    button.onclick = () => select(i);
+    track.append(button);
+    return button;
+  });
+  let index = -1,
+    transitions = [];
+  const pad = (n) => String(n).padStart(2, "0");
+  function select(n) {
+    const next = (n + items.length) % items.length;
+    if (index === next) return;
+    transitions.forEach((a) => a.stop());
+    const direction = n < index ? -1 : 1,
+      item = items[next],
       img = item.querySelector("img");
-    spot.querySelector("h2").textContent = item.querySelector("h3").textContent;
-    spot.querySelector("a").href = "#" + item.id;
-    spot.querySelector("output").textContent = index + 1 + " / " + items.length;
-    const photo = spot.querySelector("img");
-    photo.src = img.src;
-    photo.alt = img.alt;
-    if (!reduced.matches)
-      photo.animate(
-        [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }],
-        { duration: 430 },
-      );
+    const title = item.querySelector("h3").textContent.trim();
+    const description = item
+      .querySelector("p")
+      .textContent.trim()
+      .replace(/\s+/g, " ");
+    const desc =
+      description.length > 195 ? description.split(/(?<=\.) /)[0] : description;
+    pick("h2").textContent = title;
+    pick(".synopsis").textContent = desc;
+    pick(".measurements").replaceChildren(
+      ...Array.from(item.querySelectorAll(".spec,.brand-card__tag"))
+        .slice(0, 3)
+        .map((el) => {
+          const label = document.createElement("span");
+          label.textContent = el.textContent.trim();
+          return label;
+        }),
+    );
+    pick("output").textContent = pad(next + 1) + "  /  " + pad(items.length);
+    const link = pick(".detailsLink"),
+      target = item.querySelector("a[href]");
+    link.href = target ? target.href : "#" + item.id;
+    link.textContent = link.href.includes("contact.html")
+      ? "Enquire about this product ↗"
+      : link.hash
+        ? "View full details ↓"
+        : "Explore range ↗";
+    art.src = img.src;
+    art.alt = img.alt || title;
+    slides.forEach((b, i) =>
+      b.setAttribute("aria-pressed", String(i === next)),
+    );
+    const selected = slides[next];
+    track.scrollTo({
+      left:
+        selected.offsetLeft + (selected.offsetWidth - track.clientWidth) / 2,
+      behavior: reduced.matches || index < 0 ? "instant" : "smooth",
+    });
+    if (index >= 0 && !reduced.matches) {
+      transitions = [
+        animate(
+          art,
+          {
+            x: [direction * 135, 0],
+            scale: [0.74, 1],
+            rotateY: [direction * 26, 0],
+            opacity: [0, 1],
+          },
+          { type: "spring", stiffness: 150, damping: 22 },
+        ),
+        animate(
+          details.querySelectorAll("h2,p,.measurements"),
+          { y: [18, 0], clipPath: ["inset(0 0 100% 0)", "inset(0 0 0% 0)"] },
+          { duration: 0.44, delay: stagger(0.045) },
+        ),
+      ];
+    }
+    index = next;
   }
-  show(0);
-  spot
-    .querySelectorAll("button")
-    .forEach((b, i) => (b.onclick = () => show(index + (i ? 1 : -1))));
+  pick(".previous").onclick = () => select(index - 1);
+  pick(".next").onclick = () => select(index + 1);
+  deck.onkeydown = (e) => {
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    select(
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? items.length - 1
+          : index + (e.key === "ArrowRight" ? 1 : -1),
+    );
+    if (track.contains(e.target)) slides[index].focus({ preventScroll: true });
+  };
+  let down;
+  const display = pick(".display");
+  display.onpointerdown = (e) => {
+    down = e.clientX;
+    display.setPointerCapture(e.pointerId);
+  };
+  display.onpointerup = (e) => {
+    if (Math.abs(e.clientX - down) > 40)
+      select(index + (e.clientX < down ? 1 : -1));
+  };
+  select(
+    Math.max(
+      0,
+      items.findIndex((el) => "#" + el.id === location.hash),
+    ),
+  );
   const campaign = one(".campaign");
-  function reveal() {
-    const p = stat()
-      ? 1
-      : clamp(
-          -campaign.getBoundingClientRect().top /
-            (campaign.offsetHeight - innerHeight),
-        );
-    const amount = smooth((p - 0.22) / 0.53);
-    spot.inert = amount < 0.85;
-    spot.style.setProperty("--reveal", (1 - amount) * 100 + "%");
-    spot.style.setProperty("--scale", 1 + (1 - p) * 0.85);
-    banner.style.setProperty("--cover", stat() ? 1 : 1 - amount);
-  }
-  addEventListener("scroll", reveal, { passive: true });
-  addEventListener("resize", reveal);
-  reduced.addEventListener("change", reveal);
-  reveal();
+  gsap.matchMedia().add(motionQuery, () => {
+    const side = document.body.dataset.mode === "split" ? -1 : 1;
+    const iris =
+      document.body.dataset.page === "manatec" ||
+      document.body.dataset.page === "yokogawa";
+    const wrap = pick(".display");
+    gsap
+      .timeline({
+        scrollTrigger: {
+          trigger: campaign,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      })
+      .to(
+        one(".world"),
+        {
+          scale: 1.48,
+          xPercent: -9 * side,
+          transformOrigin: "74% center",
+          ease: "none",
+        },
+        0,
+      )
+      .to(
+        banner.querySelector(".shell"),
+        {
+          rotationY: side * 30,
+          xPercent: -20 * side,
+          z: -320,
+          transformPerspective: 900,
+          opacity: 0,
+        },
+        0,
+      );
+    gsap
+      .timeline({
+        scrollTrigger: {
+          trigger: deck,
+          start: "top bottom",
+          end: "top 23%",
+          scrub: true,
+        },
+      })
+      .fromTo(
+        wrap,
+        {
+          clipPath: iris ? "circle(0% at 50% 50%)" : "inset(50% 0 50% 0)",
+          scale: 1.45,
+          rotation: side * 9,
+        },
+        {
+          clipPath: iris ? "circle(75% at 50% 50%)" : "inset(0% 0 0% 0)",
+          scale: 1,
+          rotation: 0,
+        },
+        0,
+      )
+      .from(
+        details,
+        {
+          xPercent: side * 14,
+          rotationY: side * 28,
+          transformOrigin: "left center",
+        },
+        0,
+      );
+  });
 }
 const studySection = one(".study");
 if (studySection) {
@@ -268,14 +545,17 @@ if (studySection) {
       render(
         reduced.matches
           ? 0.45
-          : clamp((innerHeight - box.top) / (innerHeight + box.height)),
+          : clamp(
+              (innerHeight * 0.48 - box.top) /
+                (box.height - innerHeight * 0.04),
+            ),
       );
   }
   const viewport = new IntersectionObserver(
     (entries) => {
       if (!entries[0].isIntersecting) return;
       viewport.disconnect();
-      import("./studies.js")
+      import("./studies.js?v=6")
         .then(({ study }) => {
           render = study(surface, studySection.dataset.kind);
           tick();
@@ -285,6 +565,39 @@ if (studySection) {
               requestAnimationFrame(tick);
             }
           }
+          gsap.matchMedia().add(motionQuery, () => {
+            const bench = one(".bench");
+            const swap = ["wheel", "filter", "nozzle"].includes(
+              studySection.dataset.kind,
+            );
+            gsap
+              .timeline({
+                scrollTrigger: {
+                  trigger: studySection,
+                  start: "top top",
+                  end: "bottom bottom",
+                  scrub: 0.18,
+                  onUpdate: updateStudy,
+                },
+              })
+              .fromTo(
+                surface,
+                { scale: 0.72, yPercent: 14 },
+                { scale: 1.12, yPercent: -3, duration: 0.6 },
+                0,
+              )
+              .to(surface, { scale: 0.92, yPercent: 0, duration: 0.4 }, 0.6)
+              .fromTo(
+                bench.querySelector("div"),
+                {
+                  rotationY: swap ? -34 : 34,
+                  transformPerspective: 900,
+                  clipPath: "inset(0 0 65% 0)",
+                },
+                { rotationY: 0, clipPath: "inset(0 0 0% 0)", duration: 0.48 },
+                0,
+              );
+          });
           addEventListener("scroll", updateStudy, { passive: true });
           addEventListener("resize", updateStudy);
         })
@@ -293,4 +606,37 @@ if (studySection) {
     { rootMargin: "500px" },
   );
   viewport.observe(studySection);
+}
+
+if (!reduced.matches) {
+  all(".parts button").forEach((b) =>
+    b.addEventListener("click", () => {
+      animate(
+        one("#explain"),
+        { opacity: [0, 1], x: [18, 0] },
+        { type: "spring", stiffness: 150, damping: 19 },
+      );
+    }),
+  );
+  all(".chip-filter").forEach((b) =>
+    b.addEventListener("click", () =>
+      requestAnimationFrame(() => {
+        animate(
+          all(".brand-card:not([hidden]) .mark"),
+          { opacity: [0, 1], x: [-32, 0] },
+          { delay: stagger(0.05), duration: 0.48 },
+        );
+      }),
+    ),
+  );
+  all("details").forEach((d) =>
+    d.addEventListener("toggle", () => {
+      if (d.open)
+        animate(
+          d.querySelectorAll("p,li"),
+          { opacity: [0, 1], y: [14, 0] },
+          { delay: stagger(0.045), duration: 0.34 },
+        );
+    }),
+  );
 }

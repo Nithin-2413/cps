@@ -40,32 +40,101 @@ export function create(canvas) {
     alpha: true,
     antialias: true,
   });
+  const gl = renderer.getContext();
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const low =
+    innerWidth < 700 ||
+    (info &&
+      /swiftshader|llvmpipe/i.test(
+        gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
+      ));
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(34, 1, 0.1, 90),
     root = new T.Group();
   scene.add(root);
   const groups = Array.from({ length: 4 }, () => new T.Group());
   root.add(...groups);
-  const mats = groups.map(
-    () =>
-      new T.ShaderMaterial({
-        vertexShader,
-        fragmentShader,
-        uniforms: {
-          time: { value: 0 },
-          blue: { value: 0 },
-          focus: { value: 0 },
-        },
-        polygonOffset: true,
-        polygonOffsetFactor: 1,
-        polygonOffsetUnits: 1,
+  // Reflect a procedural studio of long softboxes and a cool overhead strip.
+  const studio = new T.Scene();
+  studio.background = new T.Color(0x151b27);
+  function softbox(x, y, z, w, h, intensity, color) {
+    const panel = new T.Mesh(
+      new T.PlaneGeometry(w, h),
+      new T.MeshBasicMaterial({
+        color: new T.Color(color).multiplyScalar(intensity),
+        side: T.DoubleSide,
       }),
-  );
+    );
+    panel.position.set(x, y, z);
+    panel.lookAt(0, 0, 0);
+    studio.add(panel);
+  }
+  softbox(1, 6, 1, 18, 2.6, 5, 0xf4f7ff);
+  softbox(-6, 1, 2, 1.5, 15, 4, 0xa4c7ff);
+  softbox(6, 0, 1, 2, 15, 4, 0xf0efff);
+  softbox(0, -6, -3, 15, 1, 4, 0x718ab9);
+  softbox(0, 1, -6, 14, 3, 5, 0x8daaff);
+  softbox(0, -3, 7, 12, 0.65, 2, 0xffffff);
+  const pmrem = new T.PMREMGenerator(renderer);
+  const env = pmrem.fromScene(studio, 0.025, 0.1, 40);
+  pmrem.dispose();
+  studio.children.forEach((o) => {
+    o.geometry.dispose();
+    o.material.dispose();
+  });
+  scene.environment = env.texture;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  const key = new T.DirectionalLight(0xf2f6ff, 3);
+  key.position.set(4, 6, 4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(low ? 512 : 1024, low ? 512 : 1024);
+  Object.assign(key.shadow.camera, {
+    left: -5,
+    right: 5,
+    top: 5,
+    bottom: -5,
+    near: 0.1,
+    far: 22,
+  });
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.normalBias = 0.009;
+  const rim = new T.DirectionalLight(0x6089ff, 4);
+  rim.position.set(-3, 3, -4);
+  scene.add(key, rim);
+  const mats = groups.map((_, i) => {
+    const steel = new T.MeshStandardMaterial({
+      metalness: 0.91,
+      roughness: i === 0 ? 0.24 : 0.18,
+      color: 0xb8c3d6,
+      side: T.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
+    });
+    steel.onBeforeCompile = (shader) => {
+      shader.vertexShader =
+        "varying vec3 lathe;\n" +
+        shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\n lathe=position;",
+        );
+      shader.fragmentShader =
+        "varying vec3 lathe;\n" +
+        shader.fragmentShader.replace(
+          "#include <roughnessmap_fragment>",
+          "#include <roughnessmap_fragment>\n roughnessFactor+=.026*sin(900.*(lathe.x+.3*length(lathe.yz)))+.013*fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*4375.);",
+        );
+    };
+    return steel;
+  });
   const lines = groups.map(
     () => new T.LineBasicMaterial({ transparent: true }),
   );
   function part(id, geo, x = 0, y = 0, z = 0, edge = true) {
     const m = new T.Mesh(geo, mats[id]);
+    m.castShadow = m.receiveShadow = true;
     groups[id].add(m);
     m.position.set(x, y, z);
     if (edge)
@@ -188,82 +257,142 @@ export function create(canvas) {
       );
   }
   let w, h;
-  // time, normalized screen centre, distance, yaw, roll, field of view
+  // Each row is one scroll boundary. Lens shift stays independent of camera orbit.
+  // Centre x/y, radius, yaw, roll, FOV, orbit azimuth, axial rotation.
   const poses = [
-    [0, 0.65, 0.63, 6, -0.58, 0.72, 31],
-    [1, 0.69, 0.53, 11.6, -0.42, 0.71, 36],
-    [2, 0.64, 0.47, 4.55, -0.2, 1.12, 32],
-    [3, 0.32, 0.5, 7.8, 1.21, 0.31, 42],
-    [4, 0.28, 0.51, 17, 0.52, 0.54, 34],
-    [5, 0.28, 0.51, 18, -0.52, 0.3, 34],
-    [6, 0.53, 0.5, 5, -0.97, 0.82, 38],
+    [0.716, 0.48, 11.7, 0.54, 0.73, 33, 0, 0.34],
+    [0.69, 0.5, 10.3, -0.6, 0.14, 39, 0.24, 2.3],
+    [0.69, 0.49, 9.6, -0.35, -0.26, 40, 0.75, 2.3 + 2 * PI],
+    [0.74, 0.5, 4.7, -0.15, 1.03, 32, 0.12, 10.2],
+    [0.285, 0.49, 10.7, 0.83, 0.48, 39, -0.34, 12.5],
+    [0.29, 0.5, 17, 0.3, 0.26, 35, 1.32, 16.6],
+    [0.72, 0.5, 11.6, 0.5, 0.84, 36, -0.12, 19.5],
   ];
   const phone = [
-    [0, 0.65, 0.32, 7, -0.65, 0.72, 34],
-    [1, 0.5, 0.31, 14, -0.52, 0.68, 43],
-    [2, 0.51, 0.26, 5.6, -0.15, 0.58, 40],
-    [3, 0.5, 0.29, 10, 1.28, 0.2, 42],
-    [4, 0.5, 0.275, 20, 0.55, 0.42, 42],
-    [5, 0.5, 0.27, 21, -0.44, 0.4, 42],
-    [6, 0.5, 0.42, 7, -0.8, 0.72, 38],
+    [0.5, 0.3, 16, 41],
+    [0.5, 0.31, 16, 45],
+    [0.5, 0.31, 15, 46],
+    [0.5, 0.27, 6, 40],
+    [0.5, 0.3, 13, 42],
+    [0.5, 0.265, 21, 44],
+    [0.5, 0.285, 16, 42],
   ];
+  const grid = new T.GridHelper(70, 70, 0x89bdff, 0x5682bf);
+  grid.position.y = -2.65;
+  grid.material.transparent = true;
+  grid.material.depthWrite = false;
+  scene.add(grid);
+  const target = new T.Vector3();
   function draw(t, angle, focus, spread) {
     if (w !== canvas.clientWidth || h !== canvas.clientHeight) {
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       renderer.setPixelRatio(
-        Math.min(devicePixelRatio, 1.6, Math.sqrt(2500000 / (w * h))),
+        Math.min(
+          devicePixelRatio,
+          1.6,
+          Math.sqrt((low ? 740000 : 2500000) / (w * h)),
+        ),
       );
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
     }
     const component = !!canvas.closest(".bench"),
       mobile = !component && w < 850,
-      keys = mobile ? phone : poses,
       k = Math.min(5, Math.floor(t)),
       u = t - k,
       e = u * u * (3 - 2 * u);
-    const [, x, y, d, yaw, roll, fov] = keys[k].map(
-      (v, i) => v + (keys[k + 1][i] - v) * e,
+    let [x, y, d, yaw, roll, fov, orbit, spin] = poses[k].map((v, i) =>
+      T.MathUtils.lerp(v, poses[k + 1][i], e),
     );
-    camera.position.z = component
-      ? Math.max(12, 14 / camera.aspect)
-      : d *
-        (mobile
-          ? Math.max(1, 0.53 / camera.aspect)
-          : Math.max(1, 1.52 / camera.aspect));
+    // Clear the foreground copy before the two cross-stage traversals finish.
+    if (k === 3 || k === 5) {
+      const pan = T.MathUtils.smoothstep(u, 0, 0.52);
+      x = T.MathUtils.lerp(poses[k][0], poses[k + 1][0], pan);
+      if (k === 3) d = T.MathUtils.lerp(poses[k][2], poses[k + 1][2], pan);
+    }
+    // Uniform angular travel through the full revolution.
+    spin = T.MathUtils.lerp(poses[k][7], poses[k + 1][7], u);
+    if (mobile)
+      [x, y, d, fov] = phone[k].map((v, i) =>
+        T.MathUtils.lerp(v, phone[k + 1][i], e),
+      );
+    const closing = !!canvas.closest(".finale");
+    const auxiliary = component || closing;
+    if (auxiliary) orbit = 0;
+    groups.forEach((group, i) => (group.visible = !closing || i === 2));
+    const radius = closing
+      ? mobile
+        ? 6.4
+        : 4.5
+      : component
+        ? Math.max(12, 14 / camera.aspect)
+        : d * Math.max(1, (mobile ? 0.53 : 1.52) / camera.aspect);
+    target.set(0, 0, 0);
+    camera.position.set(
+      radius * Math.sin(orbit),
+      auxiliary ? 0 : 0.68 * Math.sin(t * 1.8),
+      radius * Math.cos(orbit),
+    );
+    camera.lookAt(target);
+    grid.visible = !auxiliary && t > 3.55 && t < 5.65;
+    grid.material.opacity =
+      0.32 *
+      T.MathUtils.smoothstep(t, 3.55, 4.5) *
+      (1 - T.MathUtils.smoothstep(t, 5, 5.65));
     camera.fov = fov;
     camera.setViewOffset(
       w,
       h,
-      component ? 0 : w * (0.5 - x),
-      component ? 0 : h * (0.5 - y),
+      closing ? w * (mobile ? 0 : -0.24) : component ? 0 : w * (0.5 - x),
+      closing ? h * (mobile ? 0.24 : 0) : component ? 0 : h * (0.5 - y),
       w,
       h,
     );
     camera.updateProjectionMatrix();
-    root.rotation.set(t * 2.8, yaw + angle, roll, "ZYX");
+    root.rotation.set(spin, yaw + angle, roll, "ZYX");
     const blue =
-      T.MathUtils.smoothstep(t, 3.35, 4.1) *
-      (1 - T.MathUtils.smoothstep(t, 5, 6));
-    const gap = (spread ?? T.MathUtils.smoothstep(t, 4.05, 4.9)) * blue;
-    groups[2].position.x = -gap * 1.42;
+      T.MathUtils.smoothstep(t, 3.87, 4.52) *
+      (1 - T.MathUtils.smoothstep(t, 5, 5.56));
+    const gap = (spread ?? T.MathUtils.smoothstep(t, 4.4, 4.95)) * blue;
+    if (closing) root.rotation.set(t, 1.22 + angle * 0.62, roll, "ZYX");
+    groups[2].position.x = closing ? 2.56 : -gap * 1.42;
     groups[3].position.x = gap * 1.42;
+    key.position.set(4 * Math.cos(t * 1.4), 6, 4 + 2 * Math.sin(t));
+    rim.position.set(-4, 2 + 3 * Math.sin(t * 1.6), -4);
+    rim.color.setHSL(0.61 - 0.53 * Math.exp(-5 * (t - 3) ** 2), 0.72, 0.68);
+    renderer.toneMappingExposure =
+      0.77 +
+      0.44 * T.MathUtils.smoothstep(t, 0, 0.95) +
+      0.2 * Math.sin(t * 2.3);
     mats.forEach((m, i) => {
       const selected = focus === Math.min(2, i);
-      m.uniforms.time.value = t * 1.6;
-      m.uniforms.blue.value = blue;
-      m.uniforms.focus.value = +selected;
+      m.color
+        .set(i === 0 ? 0xc7cede : 0x96a1b6)
+        .lerp(new T.Color(selected ? 0x184372 : 0x0c1a32), blue);
+      m.envMapIntensity = (1 - 0.83 * blue) * (i === 0 ? 1 : 0.88);
       lines[i].opacity = blue * (selected ? 0.95 : 0.36);
       lines[i].color.set(selected ? 0xcdeaff : 0x6994c4);
       lines[i].visible = blue > 0;
     });
     renderer.render(scene, camera);
+    if (location.search.includes("verify"))
+      canvas.dataset.render = JSON.stringify({
+        t,
+        spin,
+        orbit,
+        radius,
+        light: renderer.toneMappingExposure,
+        triangles: renderer.info.render.triangles,
+        frame: renderer.info.render.frame,
+      });
   }
   addEventListener("pagehide", (e) => {
     if (!e.persisted) {
       scene.traverse((o) => o.geometry?.dispose());
       [...lines, ...mats].forEach((m) => m.dispose());
+      key.shadow.dispose();
+      env.dispose();
       renderer.dispose();
     }
   });

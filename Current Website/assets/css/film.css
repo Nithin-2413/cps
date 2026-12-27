@@ -35,7 +35,7 @@ em {
   backdrop-filter: blur(18px);
 }
 .film {
-  height: 625svh;
+  height: 780svh;
   position: relative;
 }
 .stage {
@@ -237,9 +237,7 @@ em {
     background: linear-gradient(transparent 28%, #000c 65%);
   }
 }
-@media (prefers-reduced-motion: reduce),
-  (max-height: 539px),
-  (max-width: 849px) and (max-height: 669px) {
+@media (prefers-reduced-motion: reduce) {
   .film,
   .stage,
   .scene {
@@ -305,9 +303,7 @@ em {
     display: none;
   }
 }
-@media (prefers-reduced-motion: reduce),
-  (max-height: 539px),
-  (max-width: 849px) and (max-height: 669px) {
+@media (prefers-reduced-motion: reduce) {
   #blueprint.scene {
     height: auto;
   }
@@ -593,9 +589,7 @@ em {
     margin-top: 20px;
   }
 }
-@media (prefers-reduced-motion: reduce),
-  (max-height: 539px),
-  (max-width: 849px) and (max-height: 669px) {
+@media (prefers-reduced-motion: reduce) {
   .campaign,
   .campaign .banner,
   .spot {
@@ -689,9 +683,7 @@ em {
     font-size: clamp(32px, 10vw, 60px);
   }
 }
-@media (prefers-reduced-motion: reduce),
-  (max-height: 539px),
-  (max-width: 849px) and (max-height: 669px) {
+@media (prefers-reduced-motion: reduce) {
   .campaign .banner,
   .study,
   .bench {

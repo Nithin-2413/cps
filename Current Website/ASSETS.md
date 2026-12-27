@@ -31,3 +31,15 @@ All files under assets/images/studies are AI generated, cropped from original co
 | scene10–13 | Cleaning, cutting, filtration and service |
 
 The 3D scenes in assets/js/rotor.js and assets/js/studies.js use procedural geometry. They are educational illustrations and are not dimensioned engineering drawings.
+
+## Campaign update
+
+- The seven images in assets/images/campaign are original AI illustrations made for this site, resampled with Lanczos and encoded as local 1920 × 1080 WebP files. They illustrate equipment classes and applications. They are not manufacturer product photos.
+- bch.png and trident.png come from the Airline Engineers project https://github.com/CPSaiTheja/website/tree/main/images/brands. As with the other supplied identity assets, trademarks belong to their owners. Confirm the business has permission to publish all marks.
+- GSAP and ScrollTrigger use the [GSAP standard license](https://gsap.com/standard-license/). Framer Motion uses the [MIT license](https://github.com/motiondivision/motion/blob/main/LICENSE.md). The browser bundle is checked in. To rebuild, run `npm ci --prefix motion` then `npm run build --prefix motion` from Current Website.
+
+## Scroll controls and verification
+
+The 780svh opening uses a single Three.js renderer across six GSAP beats at 0, 15, 35, 50, 65, 85 and 100 percent. Use the chapter buttons to jump. Drag the assembly in the fifth beat to inspect it. The renderer exposes frame statistics on the canvas data-render attribute only with the verify query parameter. Reduced-motion users can opt in for the session with Enable 3D scroll and switch back with Reduce motion.
+
+Brand and category carousels use the existing product descriptions, specifications and destinations. Choose thumbnails, swipe across the product, or use the arrow keys, Home and End. Longer introductions are shortened to the first sentence in the carousel. Full descriptions remain in the catalogue.

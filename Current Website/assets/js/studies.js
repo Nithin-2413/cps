@@ -1,5 +1,5 @@
 import * as T from "./three.js";
-import { create, vertexShader, fragmentShader } from "./rotor.js";
+import { create, vertexShader, fragmentShader } from "./rotor.js?v=6";
 export function study(canvas, kind) {
   if (kind === "rotor") {
     const draw = create(canvas);
@@ -131,7 +131,14 @@ export function study(canvas, kind) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     }
-    camera.position.z = (8 - 1.4 * Math.sin(t * Math.PI)) * Math.max(1, h / w);
+    const distance = (9.6 - 2.5 * Math.sin(t * Math.PI)) * Math.max(1, h / w);
+    const orbit = (t - 0.5) * (kind === "wheel" ? -1.7 : 1.6);
+    camera.position.set(
+      distance * Math.sin(orbit),
+      1.6 * Math.cos(t * Math.PI),
+      distance * Math.cos(orbit),
+    );
+    camera.lookAt(0, 0, 0);
     root.rotation.set(
       (kind === "wheel" || kind === "flange" ? 1.12 : 0.1) + t * 0.74,
       t * 4,

@@ -651,7 +651,7 @@ details[open] {
     font-size: 17px;
   }
 }
-@media (prefers-reduced-motion: reduce), (max-height: 739px) {
+@media (prefers-reduced-motion: reduce) {
   .showcase,
   #blueprint,
   .rail,

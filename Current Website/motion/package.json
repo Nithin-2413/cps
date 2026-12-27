@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "framer-motion": "^15.0.3",
+    "gsap": "^3.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "scripts": {
+    "build": "esbuild engine.js --bundle --minify --outfile=../assets/js/director.js --legal-comments=eof"
+  }
+}
