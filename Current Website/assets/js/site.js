@@ -153,7 +153,7 @@
 
     $$(".nav-link").forEach(function (link) {
       var href = (link.getAttribute("href") || "").split("#")[0].split("/").pop();
-      if (href === file) link.setAttribute("aria-current", "page");
+      if (!link.hash && href === file) link.setAttribute("aria-current", "page");
     });
   }
 
@@ -498,41 +498,15 @@
         return;
       }
 
-      var submit = $('button[type="submit"]', form);
-      var original = submit ? submit.innerHTML : "";
-
-      if (submit) {
-        submit.disabled = true;
-        submit.setAttribute("aria-busy", "true");
-        submit.classList.add("is-sending");
-        submit.innerHTML = '<span class="btn__spin" aria-hidden="true"></span><span>Sending…</span>';
-      }
-
-      // No backend in this build — point this at your endpoint / Formspree / Netlify Forms.
-      window.setTimeout(function () {
-        form.reset();
-
-        if (counter && ta) updateCount();
-
-        inputs.forEach(function (input) {
-          var wrap = fieldOf(input);
-          if (wrap) wrap.classList.remove("has-error");
-        });
-
-        if (status) {
-          status.dataset.state = "ok";
-          status.innerHTML = ICON_OK + "<span><strong>Thank you.</strong> Your enquiry has been received. Our team will respond within one business day.</span>";
-          status.classList.add("is-visible");
-          status.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-        }
-
-        if (submit) {
-          submit.disabled = false;
-          submit.removeAttribute("aria-busy");
-          submit.classList.remove("is-sending");
-          submit.innerHTML = original;
-        }
-      }, 900);
+      const body = Array.from(new FormData(form), ([key,value]) => key + ": " + value).join("\n");
+      const draft = document.createElement('a');
+      draft.textContent = 'Open email app →';
+      draft.href="mailto:info@airlineengineers.com?subject=Industrial%20enquiry&body="+encodeURIComponent(body);
+      status.dataset.state='ok';
+      status.replaceChildren(draft, 'Review and send to info@airlineengineers.com in your email app.');
+      status.classList.add('is-visible');
+      draft.focus();
+      form.addEventListener('input',()=>status.classList.remove('is-visible'),{once:true});
     });
   }
 
@@ -942,9 +916,9 @@
     initSplitText();
     initCounters();
     initAccordion();
-    initHeroCanvas();
-    initTilt();
-    initSpotlight();
+
+
+
     initRipple();
     initMedia();
     initLightbox();
