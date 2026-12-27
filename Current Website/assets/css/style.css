@@ -2154,3 +2154,9 @@ p, li, .lead { text-wrap: pretty; }
   .nav-scrim { z-index: 115; }
   body.is-locked .nav { transform: translateX(0); }
 }
+
+/* Keep FAQ prompts readable against the dark contact section. */
+.accordion__btn { color:#f5f7fa; }
+.accordion__btn:hover,
+.accordion__btn:focus-visible { color:#ff914d; background:#ffffff0a; }
+.accordion__panel p { color:#c5cbd4; }
