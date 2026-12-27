@@ -43,3 +43,7 @@ The 3D scenes in assets/js/rotor.js and assets/js/studies.js use procedural geom
 The 780svh opening uses a single Three.js renderer across six GSAP beats at 0, 15, 35, 50, 65, 85 and 100 percent. Use the chapter buttons to jump. Drag the assembly in the fifth beat to inspect it. The renderer exposes frame statistics on the canvas data-render attribute only with the verify query parameter. Reduced-motion users can opt in for the session with Enable 3D scroll and switch back with Reduce motion.
 
 Brand and category carousels use the existing product descriptions, specifications and destinations. Choose thumbnails, swipe across the product, or use the arrow keys, Home and End. Longer introductions are shortened to the first sentence in the carousel. Full descriptions remain in the catalogue.
+
+## Power tool sequence
+
+The generic yellow driver, socket screw, bearing races and rolling elements in assets/js/drive.js are original procedural geometry. The coupling from chuck to bearing is a visual transition. The exploded bearing view illustrates the component layout and is not a disassembly procedure. Rotation uses an ideal concentric radial bearing with no slip and a stationary contact angle of zero. The campaign gallery uses the existing local images and the brand transition line work is original SVG.

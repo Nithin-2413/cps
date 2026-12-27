@@ -789,19 +789,6 @@ em {
   max-width: 35em;
   margin-left: 0;
 }
-.finale canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.finale.live:after {
-  display: none !important;
-}
-.finale.live {
-  background: radial-gradient(ellipse at 70% 50%, #213452, transparent 62%);
-}
 @media (max-width: 849px) {
   .finale {
     align-items: flex-end;

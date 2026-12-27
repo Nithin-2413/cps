@@ -91,6 +91,9 @@
     var nav = $(".nav");
     if (!toggle || !nav) return;
 
+    /* A transformed sticky header can make fixed drawers inherit the page scroll offset. */
+    var headerRow = nav.parentNode;
+
     var scrim = $(".nav-scrim");
     var desktop = window.matchMedia("(min-width: 62rem)");
 
@@ -98,7 +101,9 @@
       toggle.setAttribute("aria-expanded", String(open));
       toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
       document.body.classList.toggle("is-locked", open);
-      nav.setAttribute("aria-hidden", String(!open));
+      nav.inert = !desktop.matches && !open;
+      nav.setAttribute("aria-hidden", String(nav.inert));
+      if (open) nav.scrollTop = 0;
     }
 
     on(toggle, "click", function () {
@@ -106,7 +111,7 @@
       setOpen(next);
       if (next) {
         var first = $("a", nav);
-        if (first) first.focus();
+        if (first) first.focus({ preventScroll: true });
       }
     });
 
@@ -139,11 +144,13 @@
       }
     });
 
-    on(window, "resize", function () {
-      if (desktop.matches) setOpen(false);
-    });
-
-    setOpen(false);
+    function placeNav() {
+      if (desktop.matches) headerRow.insertBefore(nav, toggle);
+      else document.body.appendChild(nav);
+      setOpen(false);
+    }
+    desktop.addEventListener("change", placeNav);
+    placeNav();
   }
 
   /* ---------- Mark current page in nav ---------- */
@@ -162,7 +169,13 @@
      re-hides whatever has dropped below the viewport, so the effect can be
      replayed instead of firing once per element. */
   function initReveals() {
-    var items = $$("[data-reveal]");
+    // Image rows must be paintable immediately, even on a direct anchor jump.
+    var items = $$("[data-reveal]").filter(function (el) {
+      if (!el.matches("img") && !el.querySelector("img")) return true;
+      el.classList.add("is-in");
+      el.removeAttribute("data-reveal");
+      return false;
+    });
     if (!items.length) return;
 
     if (reduceMotion || !("IntersectionObserver" in window)) {
@@ -438,6 +451,10 @@
     /* The message field has a 20-character minimum, so show the count as the
        user types rather than only reporting the error on submit. */
     var ta = $("textarea", form);
+    var equipment = new URLSearchParams(location.search).get("equipment");
+    if (ta && !ta.value && equipment) {
+      ta.value = "Please confirm availability and pricing for " + equipment.slice(0, 120) + ".";
+    }
     var counter = null;
 
     function updateCount() {
@@ -467,7 +484,10 @@
 
     if (ta) on(ta, "input", updateCount);
 
-    on(form, "submit", function (e) {
+    form.noValidate = true;
+    const send = form.querySelector('[type="submit"]');
+    send.before(status);
+    on(form, "submit", async function (e) {
       e.preventDefault();
 
       var ok = true, firstBad = null;
@@ -488,7 +508,7 @@
       var consent = $("#consent", form);
       if (consent && !consent.checked) {
         consent.focus();
-        fail("Please accept the privacy policy before submitting.");
+        fail("Please confirm that we may contact you about this enquiry.");
         return;
       }
 
@@ -498,15 +518,30 @@
         return;
       }
 
-      const body = Array.from(new FormData(form), ([key,value]) => key + ": " + value).join("\n");
-      const draft = document.createElement('a');
-      draft.textContent = 'Open email app →';
-      draft.href="mailto:info@airlineengineers.com?subject=Industrial%20enquiry&body="+encodeURIComponent(body);
-      status.dataset.state='ok';
-      status.replaceChildren(draft, 'Review and send to info@airlineengineers.com in your email app.');
-      status.classList.add('is-visible');
-      draft.focus();
-      form.addEventListener('input',()=>status.classList.remove('is-visible'),{once:true});
+      if (send.disabled) return;
+      send.disabled = true;
+      status.textContent = "Sending your enquiry…";
+      status.dataset.state = "pending";
+      status.classList.add("is-visible");
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: new FormData(form)
+        });
+        if (!response.ok || !(await response.json()).success) {
+          fail("Your enquiry could not be sent. Please retry or call +91 90003 45216.");
+          return;
+        }
+        form.reset();
+        updateCount();
+        status.dataset.state = "ok";
+        status.textContent = "Thank you. Your enquiry has been sent.";
+      } catch {
+        fail("We could not confirm delivery. Your details are still here. Please call +91 90003 45216 for help.");
+      } finally {
+        send.disabled = false;
+      }
     });
   }
 
@@ -740,7 +775,7 @@
 
       if (img.complete && img.naturalWidth > 0) { reveal(); return; }
 
-      img.classList.add("media-fade");
+
       on(img, "load", reveal);
       on(img, "error", reveal);
     });
@@ -935,3 +970,10 @@
     boot();
   }
 })();
+// Decode each distinct product asset once, including offscreen rail panels.
+const preparedImages = new Set();
+for (const image of document.images) {
+  if (!image.src || !image.decode || preparedImages.has(image.src)) continue;
+  preparedImages.add(image.src);
+  image.decode().catch(() => preparedImages.delete(image.src));
+}

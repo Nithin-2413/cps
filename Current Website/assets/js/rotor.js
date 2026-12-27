@@ -1,3 +1,4 @@
+import { workshop } from "./drive.js";
 import * as T from "./three.js";
 const PI = Math.PI;
 // Studio strip lights sampled along reflection vectors, with fine lathe marks.
@@ -283,6 +284,7 @@ export function create(canvas) {
   grid.material.depthWrite = false;
   scene.add(grid);
   const target = new T.Vector3();
+  let work;
   function draw(t, angle, focus, spread) {
     if (w !== canvas.clientWidth || h !== canvas.clientHeight) {
       w = canvas.clientWidth;
@@ -298,7 +300,10 @@ export function create(canvas) {
       camera.aspect = w / h;
     }
     const component = !!canvas.closest(".bench"),
-      mobile = !component && w < 850,
+      mobile =
+        !component &&
+        w < 850 &&
+        !(canvas.closest(".rolling") && w > h && h <= 585),
       k = Math.min(5, Math.floor(t)),
       u = t - k,
       e = u * u * (3 - 2 * u);
@@ -317,17 +322,23 @@ export function create(canvas) {
       [x, y, d, fov] = phone[k].map((v, i) =>
         T.MathUtils.lerp(v, phone[k + 1][i], e),
       );
-    const closing = !!canvas.closest(".finale");
+    const reel = canvas.closest(".rolling");
+    const history = reel?.id === "legacy";
+    const closing = !!reel || !!canvas.closest(".finale");
+    const sweep = Math.sin(angle * Math.PI * 2);
+    const passage = T.MathUtils.smoothstep(Math.abs(angle - 0.5), 0.5, 0.85);
     const auxiliary = component || closing;
     if (auxiliary) orbit = 0;
     groups.forEach((group, i) => (group.visible = !closing || i === 2));
-    const radius = closing
-      ? mobile
-        ? 6.4
-        : 4.5
-      : component
-        ? Math.max(12, 14 / camera.aspect)
-        : d * Math.max(1, (mobile ? 0.53 : 1.52) / camera.aspect);
+    const radius = reel
+      ? T.MathUtils.lerp((mobile ? 8.1 : 5.3) + sweep * 0.8, 1.25, passage)
+      : closing
+        ? mobile
+          ? 6.4
+          : 4.5
+        : component
+          ? Math.max(12, 14 / camera.aspect)
+          : d * Math.max(1, (mobile ? 0.53 : 1.52) / camera.aspect);
     target.set(0, 0, 0);
     camera.position.set(
       radius * Math.sin(orbit),
@@ -344,8 +355,20 @@ export function create(canvas) {
     camera.setViewOffset(
       w,
       h,
-      closing ? w * (mobile ? 0 : -0.24) : component ? 0 : w * (0.5 - x),
-      closing ? h * (mobile ? 0.24 : 0) : component ? 0 : h * (0.5 - y),
+      reel
+        ? w * (mobile ? 0 : history ? 0.245 : -0.235) * (1 - passage)
+        : closing
+          ? w * (mobile ? 0 : -0.24)
+          : component
+            ? 0
+            : w * (0.5 - x),
+      reel
+        ? h * (mobile ? 0.23 : -0.035) * (1 - passage)
+        : closing
+          ? h * (mobile ? 0.24 : 0)
+          : component
+            ? 0
+            : h * (0.5 - y),
       w,
       h,
     );
@@ -356,6 +379,14 @@ export function create(canvas) {
       (1 - T.MathUtils.smoothstep(t, 5, 5.56));
     const gap = (spread ?? T.MathUtils.smoothstep(t, 4.4, 4.95)) * blue;
     if (closing) root.rotation.set(t, 1.22 + angle * 0.62, roll, "ZYX");
+    if (reel)
+      root.rotation.set(
+        angle * 8,
+        (history ? -1 : 1) *
+          T.MathUtils.lerp(1.25 + 0.83 * sweep, PI / 2, passage),
+        angle * 2,
+        "ZYX",
+      );
     groups[2].position.x = closing ? 2.56 : -gap * 1.42;
     groups[3].position.x = gap * 1.42;
     key.position.set(4 * Math.cos(t * 1.4), 6, 4 + 2 * Math.sin(t));
@@ -365,6 +396,11 @@ export function create(canvas) {
       0.77 +
       0.44 * T.MathUtils.smoothstep(t, 0, 0.95) +
       0.2 * Math.sin(t * 2.3);
+    if (reel) {
+      key.position.set(6 * sweep, 4, 5);
+      rim.color.setHSL(history ? 0.08 : 0.6, 0.88, 0.64);
+      renderer.toneMappingExposure = 1.23 + 0.18 * sweep;
+    }
     mats.forEach((m, i) => {
       const selected = focus === Math.min(2, i);
       m.color
@@ -375,6 +411,11 @@ export function create(canvas) {
       lines[i].color.set(selected ? 0xcdeaff : 0x6994c4);
       lines[i].visible = blue > 0;
     });
+    root.visible = !reel;
+    if (reel) {
+      work ??= workshop(scene, camera, key, rim);
+      work(angle, history, w, h);
+    } else if (work) work.hide();
     renderer.render(scene, camera);
     if (location.search.includes("verify"))
       canvas.dataset.render = JSON.stringify({
@@ -391,6 +432,7 @@ export function create(canvas) {
     if (!e.persisted) {
       scene.traverse((o) => o.geometry?.dispose());
       [...lines, ...mats].forEach((m) => m.dispose());
+      work?.dispose();
       key.shadow.dispose();
       env.dispose();
       renderer.dispose();

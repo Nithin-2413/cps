@@ -129,7 +129,7 @@ body {
   html, body { overflow-x: hidden; }
 }
 
-body.is-locked { overflow: hidden; }
+html:has(> body.is-locked) { overflow: hidden; }
 
 img, svg, video, canvas { display: block; max-width: 100%; }
 /* Grid/flex children default to an automatic minimum size of their content,
@@ -2136,3 +2136,21 @@ p, li, .lead { text-wrap: pretty; }
   .media-fade { opacity: 1 !important; }
 }
 
+
+/* Keep the mobile drawer anchored to the viewport at any scroll position. */
+@media (max-width: 61.99rem) {
+  .site-header { z-index: 120; }
+  .nav {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    z-index: 119;
+    padding-top: calc(var(--header-h) + 1rem);
+  }
+  .nav-scrim { z-index: 115; }
+  body.is-locked .nav { transform: translateX(0); }
+}

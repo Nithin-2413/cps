@@ -1,9 +1,14 @@
 <!DOCTYPE html>
 
 <html lang="en">
-<head><script defer src="assets/js/director.js"></script>
+<head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
+<link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+<link rel="preload" as="image" href="assets/images/first-phone.webp" media="(max-width:849px) and (prefers-reduced-motion:no-preference)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/images/first-wide.webp" media="(min-width:850px) and (prefers-reduced-motion:no-preference)" fetchpriority="high">
+<link rel="modulepreload" href="assets/js/rotor.js?v=8"><script defer src="assets/js/director.js"></script>
+
 <title>Airline Engineers — Industrial Equipment &amp; Automation Solutions</title>
 <meta content="Airline Engineers is an industrial solutions distributor and service partner, authorised for Chicago Pneumatic, Lauritz Knudsen, Yokogawa, Manatec, Kärcher and more. Serving industry since 2004." name="description"/>
 <meta content="#030509" name="theme-color"/>
@@ -11,11 +16,11 @@
 <meta content="Authorised industrial equipment, automation and compressed-air solutions. Engineering excellence since 2004." property="og:description"/>
 <meta content="website" property="og:type"/>
 
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 
-<link href="assets/css/style.css" rel="stylesheet"/>
+
+<link href="assets/css/style.css?v=21" rel="stylesheet"/>
 <link href="assets/images/aelogo.png" rel="icon"/>
-<link href="assets/css/variables.css" rel="stylesheet"/><link href="assets/css/studio.css" rel="stylesheet"/><script defer="" src="assets/js/studio.js?v=6"></script><link rel="stylesheet" href="assets/css/film.css?v=6"/><link rel="stylesheet" href="assets/css/theatre.css?v=6"></head>
+<link href="assets/css/variables.css" rel="stylesheet"/><link href="assets/css/studio.css?v=21" rel="stylesheet"/><script defer="" src="assets/js/studio.js?v=13"></script><link rel="stylesheet" href="assets/css/film.css?v=9"/><link rel="stylesheet" href="assets/css/theatre.css?v=27"><link rel="stylesheet" href="assets/css/flight.css?v=7"/><script defer src="assets/js/flight.js?v=3"></script><link rel="preload" href="assets/fonts/anton-hero.woff2" as="font" type="font/woff2" crossorigin/></head>
 <body class="home">
 <a class="skip-link" href="#main">Skip to main content</a>
 <div aria-hidden="true" class="nav-scrim"></div>
@@ -51,32 +56,32 @@
 <canvas aria-label="3D helical screw rotor and bearing assembly"></canvas>
 <section class="scene start">
 <div class="intro">
-<div class="micro"><i></i> Industrial engineering   /   Since 2004</div>
-<h1>Airline<br/>Engineers</h1>
+<div class="hero-tagline">Since 2004</div>
+<h1><span class="hero-line">Airline</span><span class="hero-line">Engineers</span></h1>
 <p>Compressed air, automation and industrial equipment. From specification to service.</p>
-<a class="action" href="#brands">Explore brands <span><svg class="diag" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M5 19L19 5M5 5H19V19"/></svg></span></a>
+
 </div>
 <div class="lower micro"><a href="#compression"><b>↓</b> Scroll to explore</a><a href="#blueprint">Inspect rotor <b>＋</b></a></div>
 </section>
 
-<section class="scene pull" id="compression"><div class="micro">01 / Compression</div><h2>Air in<br>motion.</h2><p>Inside a screw compressor, two rotors carry air through a narrowing space. The smaller the volume, the higher the pressure.</p></section>
-<section class="scene close"><div class="micro">02 / Surface study</div><h2>Follow<br>the helix.</h2><p>Each lobe traces a spiral from inlet to discharge. The shape of the gap between the rotors changes as they turn.</p></section>
-<section class="scene orbit"><div class="micro">03 / Rotation</div><h2>On axis.</h2><p>The drive turns the shaft. Bearings hold the rotor in alignment as it spins inside the housing.</p></section>
+<section class="scene pull" id="compression"><div class="micro">01 / Compression</div><h2>Air in<br><span class="accent">motion.</span></h2><p>Inside a screw compressor, two rotors carry air through a narrowing space. The smaller the volume, the higher the pressure.</p></section>
+<section class="scene close"><div class="micro">02 / Surface study</div><h2><span class="accent">Follow</span><br>the helix.</h2><p>Each lobe traces a spiral from inlet to discharge. The shape of the gap between the rotors changes as they turn.</p></section>
+<section class="scene orbit"><div class="micro">03 / Rotation</div><h2>On <span class="accent">axis.</span></h2><p>The drive turns the shaft. Bearings hold the rotor in alignment as it spins inside the housing.</p></section>
 <section class="scene inspect" id="blueprint">
 <div class="drawing"><img alt="Rotor assembly" src="assets/images/shaft.webp"/>
 <div class="tools" hidden=""><button aria-label="Rotate left">←</button><button>Separate parts</button><button aria-label="Rotate right">→</button></div></div>
 <div class="notes"><div class="micro">04 / Interactive schematic</div>
-<h2>Inside the air end.</h2>
+<h2><span class="accent">Inside</span> the air end.</h2>
 <p>Select a component to inspect its role in the assembly.</p>
 <div class="parts"><button aria-pressed="true">Rotor</button><button aria-pressed="false">Shaft</button><button aria-pressed="false">Bearings</button></div>
 <p aria-live="polite" id="explain">The spiral profile carries air along the rotor towards the discharge port.</p>
 <a class="under" href="companies/cp-screw-compressors.html">Explore screw compressors →</a></div>
 </section>
-<section class="scene resolve"><div class="micro">05 / Airline Engineers</div><h2>From air<br>to action.</h2><p>Bring us your pressure, flow and duty cycle. Our engineers can help you choose the compressor and plan its service.</p><a class="action" href="contact.html">Talk to an engineer ↗</a></section>
+<section class="scene resolve"><div class="micro">05 / Airline Engineers</div><h2>From air<br>to <span class="accent">action.</span></h2><p>Bring us your pressure, flow and duty cycle. Our engineers can help you choose the compressor and plan its service.</p><a class="action" href="contact.html">Talk to an engineer ↗</a></section>
 </div></div>
 <section class="compare" id="selection"><div class="shell"><div class="micro">06   /   Air demand</div><h2>How does your<br/>workload <em>change?</em></h2>
 <div class="options"><a href="companies/cp-fixed-speed.html"><strong>Steady demand <svg class="diag" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M5 19L19 5M5 5H19V19"/></svg></strong><p>Compare fixed speed compressors for a consistent base load.</p></a><a href="companies/cp-vsd.html"><strong>Variable demand <svg class="diag" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M5 19L19 5M5 5H19V19"/></svg></strong><p>Explore drives that adjust motor speed as air use changes.</p></a></div></div></section>
-<section class="showcase"><div class="rail"><a href="companies/cp.html"><div><div class="micro">Equipment   /   01</div><h2>Compressed<br/><em>air.</em></h2><span class="under">Chicago Pneumatic →</span></div><img alt="Chicago Pneumatic" loading="lazy" src="assets/images/CPA.png"/></a><a href="companies/lauritz.html"><div><div class="micro">Equipment   /   02</div><h2>Motor<br/><em>control.</em></h2><span class="under">Lauritz Knudsen →</span></div><img alt="Lauritz Knudsen" loading="lazy" src="assets/images/xD4000.webp"/></a><a href="companies/manatec.html"><div><div class="micro">Equipment   /   03</div><h2>Wheel<br/><em>alignment.</em></h2><span class="under">Manatec →</span></div><img alt="Manatec" loading="lazy" src="assets/images/WA.png"/></a></div></section>
+<section class="showcase"><div class="rail"><a href="companies/cp.html"><div><div class="micro">Equipment   /   01</div><h2>Compressed<br/><em>air.</em></h2><span class="under">Chicago Pneumatic →</span></div><img alt="Chicago Pneumatic" loading="eager" src="assets/images/CPA.png"/></a><a href="companies/lauritz.html"><div><div class="micro">Equipment   /   02</div><h2>Motor<br/><em>control.</em></h2><span class="under">Lauritz Knudsen →</span></div><img alt="Lauritz Knudsen" loading="eager" src="assets/images/xD4000.webp"/></a><a href="companies/manatec.html"><div><div class="micro">Equipment   /   03</div><h2>Wheel<br/><em>alignment.</em></h2><span class="under">Manatec →</span></div><img alt="Manatec" loading="eager" src="assets/images/WA.png"/></a></div></section>
 <!-- ================= Stats ================= -->
 
 <!-- ================= Partner brands ================= -->
@@ -104,49 +109,49 @@
 <article class="brand-card" data-cat="air tools" data-index="01" data-reveal="" style="--brand:#E00000; --brand-deep:#A00405; --brand-tint:rgba(224,0,0,0.08); --brand-200:#F6B8B8; --brand-ink:#280A0F; --brand-accent:#E00000; --brand-glow:#94a3b8; --brand-on-accent:#ffffff; --brand-on-brand:#ffffff;">
 
 <span class="brand-card__tag">compressors &amp; Power tools</span>
-<div class="mark"><img loading="lazy" alt="" src="assets/images/cplogo.png"></div><h3>Chicago Pneumatic</h3>
+<div class="mark"><img loading="eager" alt="" src="assets/images/cplogo.png"></div><h3>Chicago Pneumatic</h3>
 
 <a aria-label="Explore the Chicago Pneumatic brand" class="link-arrow" href="companies/cp.html">View <svg class="diag" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M5 19L19 5M5 5H19V19"/></svg></a>
 </article>
 <article class="brand-card" data-cat="drives" data-index="02" data-reveal="" style="--brand:#005DA4; --brand-deep:#034578; --brand-tint:rgba(0,93,164,0.08); --brand-200:#B8D2E6; --brand-ink:#091726; --brand-accent:#005DA4; --brand-glow:#94a3b8; --brand-on-accent:#ffffff; --brand-on-brand:#ffffff;">
 
 <span class="brand-card__tag">VFD, Soft Starters &amp; PLCs</span>
-<div class="mark"><img loading="lazy" alt="" src="assets/images/lklogo.png"></div><h3>Lauritz Knudsen</h3>
+<div class="mark"><img loading="eager" alt="" src="assets/images/lklogo.png"></div><h3>Lauritz Knudsen</h3>
 
 <a aria-label="Explore the Lauritz Knudsen brand" class="link-arrow" href="companies/lauritz.html">View <svg class="diag" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M5 19L19 5M5 5H19V19"/></svg></a>
 </article>
 <article class="brand-card" data-cat="automation" data-index="03" data-reveal="" style="--brand:#14315C; --brand-deep:#112646; --brand-tint:rgba(20,49,92,0.08); --brand-200:#BDC5D1; --brand-ink:#0B111C; --brand-accent:#FFEE01; --brand-glow:#94a3b8; --brand-on-accent:#101319; --brand-on-brand:#ffffff;">
 
 <span class="brand-card__tag">Process automation</span>
-<div class="mark"><img loading="lazy" alt="" src="assets/images/yokogawalogo.png"></div><h3>Yokogawa</h3>
+<div class="mark"><img loading="eager" alt="" src="assets/images/yokogawalogo.png"></div><h3>Yokogawa</h3>
 
 <a aria-label="Explore the Yokogawa brand" class="link-arrow" href="companies/yokogawa.html">View <svg class="diag" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M5 19L19 5M5 5H19V19"/></svg></a>
 </article>
 <article class="brand-card" data-cat="automotive" data-index="04" data-reveal="" style="--brand:#986170; --brand-deep:#6D4854; --brand-tint:rgba(152,97,112,0.08); --brand-200:#E2D3D7; --brand-ink:#1E181F; --brand-accent:#C0788A; --brand-glow:#94a3b8; --brand-on-accent:#101319; --brand-on-brand:#ffffff;">
 
 <span class="brand-card__tag">Garage &amp; workshop equipment</span>
-<div class="mark"><img loading="lazy" alt="" src="assets/images/manateclogo.png"></div><h3>Manatec</h3>
+<div class="mark"><img loading="eager" alt="" src="assets/images/manateclogo.png"></div><h3>Manatec</h3>
 
 <a aria-label="Explore the Manatec brand" class="link-arrow" href="companies/manatec.html">View <svg class="diag" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M5 19L19 5M5 5H19V19"/></svg></a>
 </article>
 <article class="brand-card" data-cat="cleaning" data-index="05" data-reveal="" style="--brand:#1A1A1A; --brand-deep:#151618; --brand-tint:rgba(26,26,26,0.08); --brand-200:#BFBFBF; --brand-ink:#0C0E13; --brand-accent:#FFD500; --brand-glow:#94a3b8; --brand-on-accent:#101319; --brand-on-brand:#ffffff;">
 
 <span class="brand-card__tag">Cleaning equipment</span>
-<div class="mark"><img loading="lazy" alt="" src="assets/images/karcherlogo.png"></div><h3>Kärcher</h3>
+<div class="mark"><img loading="eager" alt="" src="assets/images/karcherlogo.png"></div><h3>Kärcher</h3>
 
 <a aria-label="Explore the Kärcher brand" class="link-arrow" href="companies/karcher.html">View <svg class="diag" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M5 19L19 5M5 5H19V19"/></svg></a>
 </article>
 <article class="brand-card" data-cat="air tools" data-index="06" data-reveal="" style="--brand:#334155; --brand-deep:#273141; --brand-tint:rgba(51,65,85,0.08); --brand-200:#C6CACF; --brand-ink:#10131B; --brand-accent:#F59E0B; --brand-glow:#94a3b8; --brand-on-accent:#101319; --brand-on-brand:#ffffff;">
 
 <span class="brand-card__tag">Power tools &amp; compressors</span>
-<div class="mark"><img loading="lazy" alt="" src="assets/images/bch.png"></div><h3>Bhartia Cutler Hammer</h3>
+<div class="mark"><img loading="eager" alt="" src="assets/images/bch.png"></div><h3>Bhartia Cutler Hammer</h3>
 
 <a aria-label="Explore the Bhartia Cutler Hammer brand" class="link-arrow" href="companies/bhartia.html">View <svg class="diag" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M5 19L19 5M5 5H19V19"/></svg></a>
 </article>
 <article class="brand-card" data-cat="air" data-index="07" data-reveal="" style="--brand:#0E7490; --brand-deep:#0D556A; --brand-tint:rgba(14,116,144,0.08); --brand-200:#BCD8E0; --brand-ink:#0B1B24; --brand-accent:#0E7490; --brand-glow:#94a3b8; --brand-on-accent:#ffffff; --brand-on-brand:#ffffff;">
 
 <span class="brand-card__tag">Compressed air treatment</span>
-<div class="mark"><img loading="lazy" alt="" src="assets/images/trident.png"></div><h3>Trident</h3>
+<div class="mark"><img loading="eager" alt="" src="assets/images/trident.png"></div><h3>Trident</h3>
 
 <a aria-label="Explore the Trident brand" class="link-arrow" href="companies/trident.html">View <svg class="diag" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M5 19L19 5M5 5H19V19"/></svg></a>
 </article>
@@ -163,7 +168,7 @@
 <p>
             From a single spare part to a fully commissioned plant, the same team
             handles specification, supply, installation and lifetime service.
-          </p><img class="service-photo" src="assets/images/studies/scene13.webp" loading="lazy" alt="Illustration of a technician servicing a compressor"/>
+          </p><img class="service-photo" src="assets/images/studies/scene13.webp" loading="eager" alt="Illustration of a technician servicing a compressor"/>
 </div>
 <div class="grid grid-3">
 <details><summary>Supply &amp; specification</summary><p>
@@ -218,8 +223,13 @@
 </div>
 </section>
 <!-- ================= Engagement model ================= -->
-<section class="section section--deep">
+<section class="section section--deep reel" id="process">
 <div class="shell">
+<div class="driveCopy">
+<article><span class="micro">01 / Power tools</span><h2>In your hands.</h2><p>The grip steadies the tool while the motor turns the chuck.</p></article>
+<article hidden><span class="micro">02 / Engagement</span><h2>Find the fit.</h2><p>The jaws close around the bit. A straight approach keeps it seated in the fastener.</p></article>
+<article hidden><span class="micro">03 / Torque</span><h2>Drive it home.</h2><p>Each turn advances the screw. Inside the tool, bearings keep the rotating shaft aligned.</p></article>
+</div>
 <div class="head is-centred on-dark" data-reveal="">
 <span class="eyebrow is-centred on-dark">Engagement model</span>
 <h2>How a project runs</h2>
@@ -275,7 +285,7 @@
 <div data-reveal="right">
 <div class="frame frame--dark">
 <span aria-hidden="true" class="frame__accent"></span>
-<img alt="Industrial screw compressor supplied and serviced by Airline Engineers" loading="lazy" src="assets/images/CPA.png"/>
+<img alt="Industrial screw compressor supplied and serviced by Airline Engineers" loading="eager" src="assets/images/CPA.png"/>
 <span class="chip chip--tl">
 <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
 <path d="M20 6L9 17l-5-5"></path>
@@ -294,8 +304,7 @@
 </div>
 </div>
 </section>
-<!-- ================= Legacy ================= -->
-<section class="section section--alt">
+<section class="section section--alt reel" id="legacy">
 <div class="shell">
 <div class="head is-centred" data-reveal="">
 <span class="eyebrow is-centred">Our legacy</span>
@@ -337,7 +346,15 @@
 </div>
 </section>
 <!-- ================= CTA ================= -->
-<section class="cta finale">
+<section class="cta finale" id="engineer">
+<div class="engineer-art"><img class="selected" src="assets/images/campaign/yokogawa.webp" alt="" decoding="async"/>
+<img class="" src="assets/images/campaign/cp.webp" alt="" decoding="async"/>
+<img class="" src="assets/images/campaign/manatec.webp" alt="" decoding="async"/>
+</div>
+<div class="engineer-views" role="group" aria-label="Equipment photography"><button type="button" aria-label="Process instrumentation" aria-pressed="true"><img src="assets/images/campaign/yokogawa.webp" alt=""/></button>
+<button type="button" aria-label="Air compressor" aria-pressed="false"><img src="assets/images/campaign/cp.webp" alt=""/></button>
+<button type="button" aria-label="Wheel alignment" aria-pressed="false"><img src="assets/images/campaign/manatec.webp" alt=""/></button>
+</div>
 <div class="shell shell-narrow" data-reveal="">
 <span class="eyebrow is-centred on-dark">Next step</span>
 <h2 style="margin:1rem 0">Talk to an engineer.</h2>
@@ -358,37 +375,10 @@
 </div>
 </section>
 </main>
-<footer class="site-footer">
-<div class="shell">
-<div class="footer-top">
-<div class="footer-about">
-<a class="brand" href="index.html">
-<img alt="" class="brand-mark" height="42" src="assets/images/aelogo.png" width="42"/>
-<span class="brand-text">
-<strong>Airline Engineers</strong>
-<small>Industrial Solutions</small>
-</span>
-</a>
-<p>
-            Industrial equipment, automation and service partner working with
-            manufacturing, utilities and facility operators since 2004.
-          </p>
-
-</div>
-<nav aria-labelledby="f-nav">
-<h4 id="f-nav">Navigate</h4>
-<div class="footer-links">
-<a href="index.html">Home</a>
-<a href="index.html#brands">Partner brands</a>
-<a href="index.html#services">Services</a>
-<a href="index.html#industries">Industries</a>
-<a href="about.html">About us</a>
-<a href="contact.html">Contact</a>
-</div>
-</nav>
-<nav aria-labelledby="f-brands">
-<h4 id="f-brands">Brands</h4>
-<div class="footer-links">
+<footer class="site-footer" id="footer">
+<div class="flight-grid">
+<nav aria-label="Brands">
+<h4>Brands</h4>
 <a href="companies/cp.html">Chicago Pneumatic</a>
 <a href="companies/lauritz.html">Lauritz Knudsen</a>
 <a href="companies/yokogawa.html">Yokogawa</a>
@@ -396,51 +386,64 @@
 <a href="companies/karcher.html">Kärcher</a>
 <a href="companies/bhartia.html">Bhartia Cutler Hammer</a>
 <a href="companies/trident.html">Trident</a>
-</div>
 </nav>
-<div>
-<h4>Get in touch</h4>
-<ul class="footer-contact">
-<li>
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
-<rect height="16" rx="3" width="20" x="2" y="4"></rect>
-<path d="M3 7l9 6 9-6"></path>
-</svg>
+<nav aria-label="Equipment">
+<h4>Equipment</h4>
+<a href="companies/cp-compressors.html">Air compressors</a>
+<a href="companies/cp-screw-compressors.html">Screw compressors</a>
+<a href="companies/cp-air-treatment.html">Air treatment</a>
+<a href="companies/cp-tools.html">Pneumatic tools</a>
+<a href="companies/lauritz.html#explorer">Drives &amp; automation</a>
+<a href="companies/manatec.html#explorer">Garage equipment</a>
+<a href="companies/karcher.html#explorer">Cleaning equipment</a>
+</nav>
+<nav aria-label="Company">
+<h4>Company</h4>
+<a href="index.html">Home</a>
+<a href="about.html">About us</a>
+<a href="index.html#services">Services</a>
+<a href="index.html#industries">Industries</a>
+<a href="index.html#brands">Partner brands</a>
+<a href="contact.html">Contact</a>
+</nav>
+<div class="flight-contact">
+<h4>Talk to an engineer</h4>
 <a href="mailto:info@airlineengineers.com">info@airlineengineers.com</a>
-</li>
-<li>
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
-<path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.8a16 16 0 006 6l1.2-1.2a2 2 0 012.1-.5c.9.3 1.8.6 2.8.7a2 2 0 011.8 2.1z"></path>
+<a href="tel:+919000345216">+91 90003 45216</a>
+<address>Airline Engineers, H 10-132, Malkajgiri Rd, Near St anns Collage, PVN colony, Malkajgiri, Secunderabad, Telangana 500047</address>
+<a class="flight-quote" href="contact.html#enquiry-form">Send an enquiry ↗</a>
+</div>
+</div>
+<a class="flight-logo" href="index.html" aria-label="Airline Engineers home">
+<svg viewBox="0 0 1280 192" aria-hidden="true">
+<defs>
+<radialGradient id="gleam" gradientUnits="userSpaceOnUse" cx="1050" cy="96" r="228">
+<stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity=".28"/>
+</radialGradient>
+<radialGradient id="silver" gradientUnits="userSpaceOnUse" cx="1050" cy="92" r="205">
+<stop stop-color="white" stop-opacity=".44"/><stop offset=".45" stop-color="white" stop-opacity=".16"/><stop offset="1" stop-color="white" stop-opacity=".036"/>
+</radialGradient>
+</defs>
+<g fill="url(#silver)" stroke="url(#gleam)" stroke-width="1.2" stroke-linejoin="round">
+<g class="little-jet" transform="translate(6 16) rotate(-15 80 80)" stroke-width="2.3" stroke-linecap="round">
+<path fill="#232427" d="M79 65 50 30C40 16 59 12 74 21L119 55Z"/>
+<path fill="#18191b" d="M26 91 12 42C8 26 25 25 33 36L50 55Q71 51 101 51C135 51 158 70 158 89C158 107 137 114 101 114C62 114 33 106 26 91Z"/>
+<path fill="#292a2e" d="M73 94 43 127C31 143 50 147 68 139L115 106Q126 96 110 94Z"/>
+<path fill="#292a2e" d="M33 78 9 88Q-2 96 15 98L41 94Q55 79 33 78Z"/>
+
+
+
+
+</g>
+<use href="assets/images/airline-type.svg?v=2#wordmark"/>
+</g>
 </svg>
-<a href="tel:+9191234567890">+91 91234 56789</a>
-</li>
-<li>
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
-<path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"></path>
-<circle cx="12" cy="10" r="2.5"></circle>
-</svg>
-<span>Plot 27, Industrial Estate,<br/>Hyderabad, Telangana 500003</span>
-</li>
-<li>
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
-<circle cx="12" cy="12" r="9"></circle>
-<path d="M12 7v5l3 2"></path>
-</svg>
+</a>
+<div class="flight-base">
 <span>Mon–Sat · 09:00–18:00 IST</span>
-</li>
-</ul>
-</div>
-</div>
-<div class="footer-bottom">
 <p>© <span data-year="">2026</span> Airline Engineers. All rights reserved.</p>
-<div class="footer-legal">
-
-
-
-</div>
-</div>
 </div>
 </footer>
-<script defer="" src="assets/js/site.js"></script>
+<script defer="" src="assets/js/site.js?v=21"></script>
 </body>
 </html>

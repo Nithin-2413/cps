@@ -1,5 +1,5 @@
 import * as T from "./three.js";
-import { create, vertexShader, fragmentShader } from "./rotor.js?v=6";
+import { create, vertexShader, fragmentShader } from "./rotor.js?v=8";
 export function study(canvas, kind) {
   if (kind === "rotor") {
     const draw = create(canvas);

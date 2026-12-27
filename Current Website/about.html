@@ -1,18 +1,22 @@
 <!DOCTYPE html>
 
 <html lang="en">
-<head><script defer src="assets/js/director.js"></script>
+<head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
+<link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+<link rel="preload" as="image" href="assets/images/studies/scene13.webp" fetchpriority="high">
+<script defer src="assets/js/director.js"></script>
+
 <title>About Us — Airline Engineers</title>
 <meta content="Twenty-one years of industrial engineering, distribution and service. Learn how Airline Engineers works, what we stand for, and how we got here since 2004." name="description"/>
 <meta content="#030509" name="theme-color"/>
 
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 
-<link href="assets/css/style.css" rel="stylesheet"/>
+
+<link href="assets/css/style.css?v=21" rel="stylesheet"/>
 <link href="assets/images/aelogo.png" rel="icon"/>
-<link href="assets/css/variables.css" rel="stylesheet"/><link href="assets/css/studio.css" rel="stylesheet"/><script defer="" src="assets/js/studio.js?v=6"></script><link rel="stylesheet" href="assets/css/film.css?v=6"/><link rel="stylesheet" href="assets/css/theatre.css?v=6"></head>
+<link href="assets/css/variables.css" rel="stylesheet"/><link href="assets/css/studio.css?v=21" rel="stylesheet"/><script defer="" src="assets/js/studio.js?v=12"></script><link rel="stylesheet" href="assets/css/film.css?v=8"/><link rel="stylesheet" href="assets/css/theatre.css?v=16"><link rel="stylesheet" href="assets/css/flight.css?v=7"/><script defer src="assets/js/flight.js?v=3"></script></head>
 <body data-page="about">
 <a class="skip-link" href="#main">Skip to main content</a>
 <div aria-hidden="true" class="nav-scrim"></div>
@@ -91,14 +95,14 @@
 </div>
 <div data-reveal="right">
 <div class="frame">
-<img alt="Airline Engineers corporate mark" loading="lazy" src="assets/images/aelogo.png"/>
+<img alt="Airline Engineers corporate mark" loading="eager" src="assets/images/aelogo.png"/>
 </div>
 <div class="grid grid-2" style="margin-top:1.25rem">
-<div class="card" style="padding:1.35rem">
+<div class="field-note" style="padding:1.35rem">
 <h3 style="font-size:1rem">Local accountability</h3>
 <p style="font-size:.86rem">One team owns your account from enquiry to service call.</p>
 </div>
-<div class="card" style="padding:1.35rem">
+<div class="field-note" style="padding:1.35rem">
 <h3 style="font-size:1rem">Manufacturer backed</h3>
 <p style="font-size:.86rem">Authorised channel with genuine parts and full warranty.</p>
 </div>
@@ -268,37 +272,10 @@
 </div>
 </section>
 </main>
-<footer class="site-footer">
-<div class="shell">
-<div class="footer-top">
-<div class="footer-about">
-<a class="brand" href="index.html">
-<img alt="" class="brand-mark" height="42" src="assets/images/aelogo.png" width="42"/>
-<span class="brand-text">
-<strong>Airline Engineers</strong>
-<small>Industrial Solutions</small>
-</span>
-</a>
-<p>
-          Industrial equipment, automation and service partner working with
-          manufacturing, utilities and facility operators since 2004.
-        </p>
-
-</div>
-<nav aria-labelledby="f-nav">
-<h4 id="f-nav">Navigate</h4>
-<div class="footer-links">
-<a href="index.html">Home</a>
-<a href="index.html#brands">Partner brands</a>
-<a href="index.html#services">Services</a>
-<a href="index.html#industries">Industries</a>
-<a href="about.html">About us</a>
-<a href="contact.html">Contact</a>
-</div>
-</nav>
-<nav aria-labelledby="f-brands">
-<h4 id="f-brands">Brands</h4>
-<div class="footer-links">
+<footer class="site-footer" id="footer">
+<div class="flight-grid">
+<nav aria-label="Brands">
+<h4>Brands</h4>
 <a href="companies/cp.html">Chicago Pneumatic</a>
 <a href="companies/lauritz.html">Lauritz Knudsen</a>
 <a href="companies/yokogawa.html">Yokogawa</a>
@@ -306,40 +283,64 @@
 <a href="companies/karcher.html">Kärcher</a>
 <a href="companies/bhartia.html">Bhartia Cutler Hammer</a>
 <a href="companies/trident.html">Trident</a>
-</div>
 </nav>
-<div>
-<h4>Get in touch</h4>
-<ul class="footer-contact">
-<li>
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><rect height="16" rx="3" width="20" x="2" y="4"></rect><path d="M3 7l9 6 9-6"></path></svg>
+<nav aria-label="Equipment">
+<h4>Equipment</h4>
+<a href="companies/cp-compressors.html">Air compressors</a>
+<a href="companies/cp-screw-compressors.html">Screw compressors</a>
+<a href="companies/cp-air-treatment.html">Air treatment</a>
+<a href="companies/cp-tools.html">Pneumatic tools</a>
+<a href="companies/lauritz.html#explorer">Drives &amp; automation</a>
+<a href="companies/manatec.html#explorer">Garage equipment</a>
+<a href="companies/karcher.html#explorer">Cleaning equipment</a>
+</nav>
+<nav aria-label="Company">
+<h4>Company</h4>
+<a href="index.html">Home</a>
+<a href="about.html">About us</a>
+<a href="index.html#services">Services</a>
+<a href="index.html#industries">Industries</a>
+<a href="index.html#brands">Partner brands</a>
+<a href="contact.html">Contact</a>
+</nav>
+<div class="flight-contact">
+<h4>Talk to an engineer</h4>
 <a href="mailto:info@airlineengineers.com">info@airlineengineers.com</a>
-</li>
-<li>
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.8a16 16 0 006 6l1.2-1.2a2 2 0 012.1-.5c.9.3 1.8.6 2.8.7a2 2 0 011.8 2.1z"></path></svg>
-<a href="tel:+9191234567890">+91 91234 56789</a>
-</li>
-<li>
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
-<span>Plot 27, Industrial Estate,<br/>Hyderabad, Telangana 500003</span>
-</li>
-<li>
-<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+<a href="tel:+919000345216">+91 90003 45216</a>
+<address>Airline Engineers, H 10-132, Malkajgiri Rd, Near St anns Collage, PVN colony, Malkajgiri, Secunderabad, Telangana 500047</address>
+<a class="flight-quote" href="contact.html#enquiry-form">Send an enquiry ↗</a>
+</div>
+</div>
+<a class="flight-logo" href="index.html" aria-label="Airline Engineers home">
+<svg viewBox="0 0 1280 192" aria-hidden="true">
+<defs>
+<radialGradient id="gleam" gradientUnits="userSpaceOnUse" cx="1050" cy="96" r="228">
+<stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity=".28"/>
+</radialGradient>
+<radialGradient id="silver" gradientUnits="userSpaceOnUse" cx="1050" cy="92" r="205">
+<stop stop-color="white" stop-opacity=".44"/><stop offset=".45" stop-color="white" stop-opacity=".16"/><stop offset="1" stop-color="white" stop-opacity=".036"/>
+</radialGradient>
+</defs>
+<g fill="url(#silver)" stroke="url(#gleam)" stroke-width="1.2" stroke-linejoin="round">
+<g class="little-jet" transform="translate(6 16) rotate(-15 80 80)" stroke-width="2.3" stroke-linecap="round">
+<path fill="#232427" d="M79 65 50 30C40 16 59 12 74 21L119 55Z"/>
+<path fill="#18191b" d="M26 91 12 42C8 26 25 25 33 36L50 55Q71 51 101 51C135 51 158 70 158 89C158 107 137 114 101 114C62 114 33 106 26 91Z"/>
+<path fill="#292a2e" d="M73 94 43 127C31 143 50 147 68 139L115 106Q126 96 110 94Z"/>
+<path fill="#292a2e" d="M33 78 9 88Q-2 96 15 98L41 94Q55 79 33 78Z"/>
+
+
+
+
+</g>
+<use href="assets/images/airline-type.svg?v=2#wordmark"/>
+</g>
+</svg>
+</a>
+<div class="flight-base">
 <span>Mon–Sat · 09:00–18:00 IST</span>
-</li>
-</ul>
-</div>
-</div>
-<div class="footer-bottom">
 <p>© <span data-year="">2026</span> Airline Engineers. All rights reserved.</p>
-<div class="footer-legal">
-
-
-
-</div>
-</div>
 </div>
 </footer>
-<script defer="" src="assets/js/site.js"></script>
+<script defer="" src="assets/js/site.js?v=21"></script>
 </body>
 </html>
