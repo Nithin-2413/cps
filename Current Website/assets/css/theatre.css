@@ -1583,3 +1583,18 @@ body[data-page] .traverse .shell > .head {
 .scene:not(.start) h2 .accent {color:#ff914d}
 .hero-tagline { color:#ff914d; transform:translateX(7px) }
 .scene:not(.start) h2 { color:#fff }
+.scene.start .intro h1 { font-style:italic }
+.scene.start .intro h1 .hero-line {
+  display:block;
+  width:max-content;
+  font-style:italic;
+  transform:skewX(-12deg);
+  transform-origin:left center;
+}
+.hero-tagline { transform:translateX(10px) }
+.scene.start .intro > .hero-tagline {
+  transform:none !important;
+  margin-left:10px !important;
+  position:relative;
+  left:10px;
+}
