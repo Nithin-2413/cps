@@ -2,14 +2,20 @@ const { gsap, ScrollTrigger, animate, stagger } = window.director;
 gsap.registerPlugin(ScrollTrigger);
 const one = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
-const systemMotion = matchMedia("(prefers-reduced-motion:reduce)");
-let optedIn = new URLSearchParams(location.search).get("motion") === "on";
+const motionParam = new URLSearchParams(location.search).get("motion");
+let optedIn = motionParam !== "off";
 try {
-  if (optedIn) sessionStorage.setItem("motion", "on");
-  optedIn = sessionStorage.getItem("motion") === "on";
-} catch {}
-const reduced = optedIn ? matchMedia("not all") : systemMotion;
-const motionQuery = optedIn ? "all" : "(prefers-reduced-motion: no-preference)";
+  if (motionParam === "on" || motionParam === "off")
+    sessionStorage.setItem("motion", motionParam);
+  const savedMotion = sessionStorage.getItem("motion");
+  optedIn = savedMotion ? savedMotion !== "off" : motionParam !== "off";
+} catch {
+  optedIn = motionParam !== "off";
+}
+// The cinematic scroll experience is on for every new visitor. The control
+// below provides an explicit, session-persistent reduced-motion opt-out.
+const reduced = optedIn ? matchMedia("not all") : matchMedia("all");
+const motionQuery = optedIn ? "all" : "not all";
 if (optedIn)
   for (const sheet of document.styleSheets) {
     if (!sheet.href || !sheet.href.startsWith(location.origin + "/")) continue;
@@ -17,16 +23,16 @@ if (optedIn)
       if (rule.media?.mediaText.includes("prefers-reduced-motion: reduce"))
         rule.media.mediaText = "not all";
   }
-if (systemMotion.matches) {
+{
   const toggle = document.createElement("button");
   toggle.className = "motionToggle";
   toggle.textContent = optedIn ? "Reduce motion" : "Enable 3D scroll";
   toggle.onclick = () => {
     const url = new URL(location.href);
-    url.searchParams.set("motion", optedIn ? "off" : "on");
     try {
-      sessionStorage.removeItem("motion");
+      sessionStorage.setItem("motion", optedIn ? "off" : "on");
     } catch {}
+    url.searchParams.delete("motion");
     location.assign(url.href);
   };
   document.body.append(toggle);
